@@ -53,7 +53,13 @@ Dos decisiones de la referencia se descartan deliberadamente:
 - **Next.js 15**, App Router, TypeScript
 - **Payload CMS 3**, montado dentro de la misma app en `/admin`
 - **Postgres** (Neon) como base de datos
-- **Vercel Blob** para imágenes y vídeo
+- **Cloudflare R2** para imágenes, consumido por su API compatible con S3
+
+  El adaptador `@payloadcms/storage-r2` exige un *binding* de bucket del entorno de
+  Cloudflare Workers y no funciona desplegado en Vercel. Como el sitio va en Vercel, R2 se
+  usa a través de `@payloadcms/storage-s3` apuntado al endpoint S3 de R2. Se conservan las
+  ventajas de R2 —10 GB gratuitos y sin cargo por tráfico de salida, relevante en un sitio
+  cargado de fotografía— sin atar el despliegue a Workers.
 - **Tailwind CSS v4**, tokens de marca declarados en `@theme`
 - **GSAP 3.13** — ScrollTrigger, SplitText, CustomEase, Observer, Flip
 - **Lenis** para smooth scroll

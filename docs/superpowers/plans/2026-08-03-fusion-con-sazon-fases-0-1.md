@@ -4,9 +4,9 @@
 
 **Goal:** Dejar en pie una app Next.js con el sistema de marca y movimiento de Fusión con Sazón, y un panel de administración donde los dueños editen fotos y textos, con el contenido del WordPress actual ya migrado.
 
-**Architecture:** Una sola app Next.js 16 App Router. Payload 3 se monta dentro de ella en el grupo de rutas `(payload)`, sobre Postgres, con las imágenes en Vercel Blob. Las rutas públicas viven en el grupo `(site)` y son estáticas. El movimiento se aísla en `/components/motion` y `/lib`, de modo que las secciones no sepan animar y se pueda apagar todo el movimiento sin tocarlas.
+**Architecture:** Una sola app Next.js 16 App Router. Payload 3 se monta dentro de ella en el grupo de rutas `(payload)`, sobre Postgres, con las imágenes en Cloudflare R2. Las rutas públicas viven en el grupo `(site)` y son estáticas. El movimiento se aísla en `/components/motion` y `/lib`, de modo que las secciones no sepan animar y se pueda apagar todo el movimiento sin tocarlas.
 
-**Tech Stack:** Next.js 16.2.12 · React 19.2 · TypeScript · Payload 3.87 · Postgres (Neon) · Vercel Blob · Tailwind CSS 4.3.3 · GSAP 3.15 · Lenis 1.3.25 · Playwright 1.62 · Vitest 4.1
+**Tech Stack:** Next.js 16.2.12 · React 19.2 · TypeScript · Payload 3.87 · Postgres (Neon) · Cloudflare R2 vía API S3 · Tailwind CSS 4.3.3 · GSAP 3.15 · Lenis 1.3.25 · Playwright 1.62 · Vitest 4.1
 
 ---
 
@@ -35,19 +35,28 @@ Requisitos del spec que aplican a **todas** las tareas:
 Estas credenciales las crea y pega **el usuario**, no el implementador:
 
 1. **Base de datos Postgres.** Crear un proyecto en [Neon](https://neon.tech) y copiar la cadena de conexión.
-2. **Vercel Blob.** Crear un store de Blob en el proyecto de Vercel y copiar el token de lectura/escritura.
+2. **Cloudflare R2.** Crear una cuenta en Cloudflare, ir a **R2** y crear un bucket (ej. `fusion-con-sazon`). Después:
+   - En **R2 → Manage API tokens → Create API token**, con permiso de *Object Read & Write*, copiar el **Access Key ID** y el **Secret Access Key**. El secreto se muestra **una sola vez**.
+   - En **R2 → Overview**, copiar el **Account ID** que aparece en el endpoint S3.
+   - En **Settings del bucket → Public access**, habilitar el acceso público y copiar la URL (subdominio `r2.dev` o un dominio propio).
+
+   Se usa R2 mediante su **API compatible con S3**, no con el adaptador `@payloadcms/storage-r2`: ese exige un *binding* de bucket del entorno de Cloudflare Workers y no funciona en Vercel.
 
 Ambos van en `.env` (que está en `.gitignore`, nunca se commitea):
 
 ```
 DATABASE_URI=<cadena de conexión de Neon>
 PAYLOAD_SECRET=<cadena aleatoria larga, generada localmente>
-BLOB_READ_WRITE_TOKEN=<token de Vercel Blob>
+R2_BUCKET=<nombre del bucket>
+R2_ACCOUNT_ID=<Account ID de Cloudflare>
+R2_ACCESS_KEY_ID=<Access Key ID del token de R2>
+R2_SECRET_ACCESS_KEY=<Secret Access Key del token de R2>
+R2_PUBLIC_URL=<URL pública del bucket, sin barra final>
 ```
 
 Para generar el secreto: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
-**La Tarea 1 no puede completarse sin `DATABASE_URI`.** La Tarea 8 no puede completarse sin `BLOB_READ_WRITE_TOKEN`.
+**La Tarea 1 no puede completarse sin `DATABASE_URI`.** La Tarea 9 no puede completarse sin las cinco variables `R2_*`.
 
 ---
 
@@ -1094,7 +1103,7 @@ git commit -m "test: barrera de accesibilidad y presupuesto de la fase 0"
 
 ## FASE 1 — Contenido
 
-### Task 9: Colección Media sobre Vercel Blob
+### Task 9: Colección Media sobre Cloudflare R2
 
 **Files:**
 - Create: `src/collections/Media.ts`
@@ -1160,42 +1169,76 @@ export const Media: CollectionConfig = {
 }
 ```
 
-- [ ] **Step 4: Conectar Vercel Blob en la config**
+- [ ] **Step 4: Conectar Cloudflare R2 en la config**
 
 ```bash
-npm install @payloadcms/storage-vercel-blob@3.87.0
+npm install @payloadcms/storage-s3@3.87.0
 ```
+
+Se usa el adaptador de S3, no el de R2: `@payloadcms/storage-r2` necesita un *binding* del entorno de Cloudflare Workers y no funciona desplegado en Vercel. R2 expone una API compatible con S3 que sí funciona desde Node.
 
 En `src/payload.config.ts`, añadir la colección y el plugin:
 
 ```ts
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { Media } from './collections/Media'
 
 // dentro de buildConfig({ ... }):
 collections: [Users, Media],
 plugins: [
-  vercelBlobStorage({
-    enabled: true,
+  s3Storage({
     collections: { media: true },
-    token: process.env.BLOB_READ_WRITE_TOKEN,
+    bucket: process.env.R2_BUCKET!,
+    config: {
+      endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      region: 'auto', // R2 no tiene regiones: siempre 'auto'
+      credentials: {
+        accessKeyId: process.env.R2_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
+      },
+      forcePathStyle: true, // R2 no soporta buckets como subdominio
+    },
   }),
 ],
 ```
 
-- [ ] **Step 5: Verificar que la prueba pasa**
+- [ ] **Step 5: Autorizar el dominio de R2 en next/image**
+
+Sin esto, `next/image` rechaza las fotos servidas desde R2 y las imágenes no cargan.
+
+En `next.config.mjs`:
+
+```js
+const r2 = new URL(process.env.R2_PUBLIC_URL ?? 'https://placeholder.r2.dev')
+
+export default {
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: r2.hostname }],
+  },
+}
+```
+
+- [ ] **Step 6: Verificar que la prueba pasa**
 
 ```bash
 npx playwright test tests/e2e/media.spec.ts --project=desktop
 ```
 
-Esperado: PASA. Subir una imagen a mano desde `/admin` y comprobar que se generan `thumb`, `card` y `hero`.
+Esperado: PASA.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Verificar la subida real contra R2**
+
+Subir una imagen a mano desde `/admin` y comprobar tres cosas:
+
+1. Se generan las tres variantes `thumb`, `card` y `hero`.
+2. La URL del archivo apunta al dominio de `R2_PUBLIC_URL`, no a `/media` local.
+3. Abrir esa URL en una pestaña devuelve la imagen. Si da 401, falta habilitar el acceso público del bucket en Cloudflare.
+
+- [ ] **Step 8: Commit**
 
 ```bash
 git add -A
-git commit -m "feat: coleccion Media sobre Vercel Blob con alt obligatorio"
+git commit -m "feat: coleccion Media sobre Cloudflare R2 con alt obligatorio"
 ```
 
 ---
