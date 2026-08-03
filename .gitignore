@@ -28,6 +28,9 @@ coverage/
 # Vercel
 .vercel
 
+# Wrangler (CLI de Cloudflare) — cachea el id y el nombre de la cuenta
+.wrangler/
+
 # Editor y sistema operativo
 .DS_Store
 Thumbs.db
