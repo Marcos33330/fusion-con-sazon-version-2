@@ -1,0 +1,295 @@
+# Fusión con Sazón — Diseño del nuevo sitio
+
+**Fecha:** 2026-08-03
+**Estado:** aprobado en brainstorming, pendiente de plan de implementación
+
+---
+
+## 1. Contexto
+
+Fusión con Sazón es un negocio de catering, tortas y postres, y eventos, con base en
+Montevideo (La Unión), Uruguay. Lo llevan dos personas con veinte años de oficio, que
+combinan cocina venezolana, uruguaya e internacional. El sitio actual corre sobre WordPress
+6.7.1 y usa un widget de Joinchat para derivar consultas a WhatsApp.
+
+El objetivo es reconstruirlo con el nivel de acabado de https://estrela.studio/, tomada como
+referencia técnica y de movimiento, sin copiar su contenido ni sus assets.
+
+**Objetivo de negocio:** que el sitio comunique el oficio y derive consultas a WhatsApp.
+No vende en línea.
+
+---
+
+## 2. Qué tomamos de la referencia y qué no
+
+La referencia se inspeccionó en vivo el 2026-08-03. Sus decisiones reales:
+
+| Aspecto | Estrela | Nosotros |
+|---|---|---|
+| Framework | Astro 5.13.5 estático | **Next.js 15 App Router** |
+| Animación | GSAP 3.13 + ScrollTrigger + SplitText + CustomEase + Observer + Flip | **igual** |
+| Smooth scroll | Lenis | **igual** |
+| Easing | `cubic-bezier(.16, 1, .3, 1)`, único en todo el sitio | **igual** |
+| Tema por sección | `data-theme` en cada `<section>`, el header invierte su color | **igual** |
+| Transiciones de página | Barba.js | **overlay propio con GSAP** (Barba no es compatible con React) |
+| 3D / WebGL | ninguno | **ninguno** |
+| Preloader | contador 0→99 | **trazo del lazo del logo, una vez por sesión** |
+| Estilos | CSS propio | **Tailwind v4 con los tokens en `@theme`** |
+| Tamaño de raíz | `font-size` en `vw` puro | **`clamp()` con suelo en `rem`** (ver §8) |
+| Bundle JS | 990 KB sin comprimir (≈250 KB comprimido) | **objetivo < 200 KB comprimido** (ver §8) |
+
+Dos decisiones de la referencia se descartan deliberadamente:
+
+1. **`html { font-size: 0.6944vw }`** escala todo con el viewport pero ignora el tamaño de
+   letra que el usuario configuró en su navegador. Es un incumplimiento de WCAG 1.4.4. Se
+   consigue el mismo escalado fluido con `clamp()` y un suelo en `rem`.
+2. **Su bundle único de 990 KB** mete GSAP completo, Lottie, Plyr y Barba en un solo archivo.
+   Nosotros cargamos sólo los plugins en uso.
+
+---
+
+## 3. Stack
+
+- **Next.js 15**, App Router, TypeScript
+- **Payload CMS 3**, montado dentro de la misma app en `/admin`
+- **Postgres** (Neon) como base de datos
+- **Vercel Blob** para imágenes y vídeo
+- **Tailwind CSS v4**, tokens de marca declarados en `@theme`
+- **GSAP 3.13** — ScrollTrigger, SplitText, CustomEase, Observer, Flip
+- **Lenis** para smooth scroll
+- **Playwright** para pruebas de navegador
+- Despliegue en **Vercel**
+
+---
+
+## 4. Identidad visual
+
+### Color
+
+Extraído por muestreo directo del logotipo, no aproximado. Los dos primeros ya figuran en el
+CSS del WordPress actual, lo que confirma que son los oficiales.
+
+```css
+--cacao:     #33180A;  /* "Fusión", contorno del lazo infinito */
+--frambuesa: #E80541;  /* "con sazón", lóbulo dulce (batidor) */
+--ambar:     #F8A010;  /* lóbulo salado (gorro de chef) */
+--crema:     #FDF8F2;  /* base cálida de fondo */
+```
+
+Más una escala neutra de siete pasos derivada del cacao, para bordes, textos secundarios y
+fondos intermedios.
+
+**Regla de uso:** el sitio respira en crema y cacao. Frambuesa y ámbar son acento y nunca
+ocupan fondo de sección; aparecen donde hay que mirar o actuar.
+
+### Tipografía
+
+- **Display: Fraunces.** Serif variable con ejes de suavidad y carácter; cálida y editorial
+  en lugar de rígida, que es el registro correcto para comida.
+- **Cuerpo: Nunito Sans.** Hace eco de las terminaciones redondeadas del logotipo sin
+  competir con él.
+- Ambas gratuitas. Se sirven en `.woff2` subsetteado a latín con `font-display: swap`.
+- El Nunito actual del sitio queda únicamente en el logotipo.
+
+### Movimiento
+
+El logotipo es un **lazo infinito** que une un lóbulo salado y uno dulce: la fusión de platos
+y postres, y de las dos cocinas. Ese lazo es el lenguaje de movimiento del sitio, no un
+adorno suelto. Aparece como transición entre secciones, como trayectoria de los reveals y
+como recorrido del cursor sobre la carta.
+
+- Un solo easing en todo el sitio: `cubic-bezier(.16, 1, .3, 1)`.
+- **Entrada:** en la primera visita de la sesión, el lazo se dibuja una vez como trazo SVG en
+  menos de 800 ms. No se repite en navegaciones posteriores de la misma sesión.
+- **Transiciones de página:** overlay dirigido por GSAP desde `template.tsx`.
+- **Reveals:** `SplitText` por línea en títulos, desplazamiento y opacidad en bloques.
+- **Tema por sección:** un único `IntersectionObserver` escribe custom properties; no se
+  recalcula layout en cada scroll.
+
+---
+
+## 5. Arquitectura
+
+```
+/src
+  /app
+    /(site)           → rutas públicas; layout con Lenis y capa de movimiento
+    /(payload)/admin  → panel de edición
+  /components
+    /ui               → botón, nav, acordeón, filtros, cursor, botón flotante de WhatsApp
+    /sections         → Hero, Reel, Carta, Nosotros, Servicios, Testimonios, FAQs, Cta
+    /motion           → SplitReveal, Parallax, Marquee, PageTransition, LoopDraw
+  /lib
+    /gsap             → registro de plugins, CustomEase, timelines reutilizables
+    /lenis            → smooth scroll y puente con ScrollTrigger
+    /theme            → observer de data-theme por sección
+  /collections        → definiciones de Payload
+  /styles             → tokens.css
+/public/fonts         → .woff2 subsetteados
+/docs/superpowers/specs
+```
+
+**Principio de aislamiento:** los componentes de `/sections` no saben animar; reciben
+comportamiento envolviéndose en los de `/motion`. Los de `/motion` no saben de contenido.
+Eso permite apagar el movimiento entero (ver §8) sin tocar una sola sección.
+
+---
+
+## 6. Modelo de contenido
+
+Colecciones en Payload, todas editables desde `/admin`:
+
+| Colección | Campos |
+|---|---|
+| **Platos** | nombre, slug, foto, galería, categoría (venezolana · uruguaya · internacional), descripción, destacado |
+| **Tortas** | nombre, slug, foto, galería, descripción, destacado |
+| **Eventos** | título, slug, foto de portada, galería, descripción, fecha |
+| **Testimonios** | texto, autor, rol o contexto, orden |
+| **FAQs** | pregunta, respuesta, orden |
+| **Páginas** | título, slug, bloques de contenido, SEO |
+| **Media** | archivo, texto alternativo, tamaños derivados |
+
+**Acceso:** un solo rol de administrador, autenticación por correo y contraseña con la
+implementación propia de Payload. Sin registro público.
+
+**Revalidación:** al guardar cualquier documento, Payload dispara revalidación por etiqueta
+de las rutas afectadas. El sitio público permanece estático entre ediciones.
+
+---
+
+## 7. Rutas y secciones
+
+### Rutas
+
+| Ruta | Contenido |
+|---|---|
+| `/` | Home |
+| `/nosotros` | La historia de la pareja, los veinte años de oficio |
+| `/catering` | Carta de platos con filtros por cocina |
+| `/catering/[slug]` | Ficha de plato |
+| `/tortas-y-postres` | Carta de tortas y postres |
+| `/tortas-y-postres/[slug]` | Ficha de torta |
+| `/eventos` | Eventos realizados |
+| `/contacto` | Teléfono, zona de cobertura, redes, mapa |
+
+Son seis destinos de navegación, los mismos que el sitio actual ya tiene funcionando.
+
+### Secciones de la Home
+
+`hero` → `reel` → `carta destacada` → `nosotros` → `servicios` → `testimonios` → `faqs` → `cta`
+
+- **reel** es la sección que en la referencia ocupa el showreel en vídeo. Fusión con Sazón hoy
+  no tiene vídeo propio, así que se resuelve como **mosaico fotográfico en movimiento** sobre
+  el texto de presentación. Si más adelante aparece un vídeo, la sección lo acepta sin
+  rediseño: mismo espacio, mismo encuadre.
+- **carta destacada** trae filtros: Todo · Venezolana · Uruguaya · Internacional, animados
+  con `Flip`.
+- **servicios** va numerada: 01 Catering · 02 Tortas y Postres · 03 Eventos.
+- Los temas alternan crema y cacao por sección; el header invierte su color al cruzarlas.
+
+---
+
+## 8. Rendimiento y accesibilidad
+
+Presupuestos concretos, verificables:
+
+- **JavaScript de la ruta pública:** menos de 200 KB comprimido. Se cargan sólo los plugins
+  GSAP en uso; nada de Lottie ni de reproductor de vídeo de terceros.
+- **LCP en móvil de gama media:** por debajo de 2.5 s.
+- **CLS:** por debajo de 0.1. Toda imagen declara proporción.
+- **Lighthouse en móvil:** 90 o más en Rendimiento y en Accesibilidad.
+
+Reglas:
+
+- **Escalado tipográfico** con `clamp()` y suelo en `rem`, para conservar el escalado fluido
+  sin romper el zoom del navegador.
+- **`prefers-reduced-motion: reduce`** desactiva Lenis, salta la entrada del lazo, colapsa
+  las timelines a su estado final y elimina el parallax. La referencia sólo respeta esta
+  preferencia dentro de su reproductor de vídeo; nosotros la respetamos en todo el sitio.
+- **Imágenes** con `next/image` en AVIF y WebP responsivos, `loading="lazy"` nativo salvo la
+  del hero.
+- **Sin vídeo** en la versión inicial (ver §7). Si más adelante se incorpora uno, va con
+  póster estático y descarga sólo tras interacción, nunca reproducción automática en móvil.
+- **Navegación por teclado** completa, con foco visible y respetando el orden del documento.
+- El contenido debe ser legible **con JavaScript desactivado**.
+
+---
+
+## 9. Contacto
+
+**No hay formularios en el sitio.** Todo el contacto pasa por un **botón flotante de
+WhatsApp**, presente en todas las rutas, que abre el chat con el +598 91 842 491 sin texto
+precargado. Reemplaza al widget de Joinchat actual, integrado al diseño en lugar de inyectado
+por un plugin.
+
+Las fichas de plato y de torta terminan en foto, descripción y categoría, sin llamada a la
+acción propia.
+
+Esto deja fuera del proyecto: rutas de API de contacto, envío de correo, protección
+antispam, validación de formularios y almacenamiento de consultas.
+
+---
+
+## 10. Pruebas
+
+Con Playwright, mediante la skill `webapp-testing`:
+
+- Viewports de 375, 768 y 1440 px.
+- Una pasada completa con `prefers-reduced-motion: reduce`.
+- Una pasada con JavaScript desactivado, verificando que el contenido se lee.
+- Recorrido de navegación por teclado en Home y en una ficha.
+- Verificación de que el panel `/admin` rechaza el acceso sin sesión.
+
+---
+
+## 11. Migración y despliegue
+
+1. Las fotos y textos actuales se importan del WordPress a Payload mediante un script de
+   migración de un solo uso, que lee la API REST de WordPress.
+2. Las imágenes se reprocesan a AVIF y WebP en tamaños responsivos. Se documentan cuáles no
+   alcanzan la calidad necesaria, para una eventual sesión fotográfica posterior.
+3. El sitio se publica primero en **un subdominio de pruebas en Vercel**, para validación con
+   los dueños.
+4. El dominio `fusionconsazon.uy` se apunta al nuevo sitio sólo tras esa validación. El
+   WordPress actual permanece intacto hasta ese momento.
+5. Se conservan las URLs existentes (`/nosotros/`, `/catering/`, `/tortas-y-postres/`,
+   `/eventos/`) para no perder posicionamiento.
+
+---
+
+## 12. Fases
+
+| Fase | Entrega | Criterio de aceptación |
+|---|---|---|
+| **0 — Fundaciones** | Tokens, fuentes, layout, Lenis, setup GSAP, tema por sección | Una página de demostración alterna temas al hacer scroll y respeta `prefers-reduced-motion` |
+| **1 — Contenido** | Colecciones, panel con login, migración desde WordPress | Un editor no técnico reemplaza una foto y edita un texto sin ayuda |
+| **2 — Home** | Las ocho secciones con el movimiento completo | Cumple los presupuestos de §8 con contenido real |
+| **3 — Rutas internas** | Nosotros, Catering, Tortas y Postres, Eventos, Contacto y fichas | Las seis rutas navegan con transición y sin salto de layout |
+| **4 — Cierre** | Rendimiento, accesibilidad, Playwright, despliegue en paralelo | Toda la suite de §10 en verde y sitio publicado en subdominio |
+
+**Orden confirmado:** 0 → 1 → 2 → 3 → 4. La Home se construye ya conectada a datos reales,
+para no rehacerla al reemplazar contenido de prueba.
+
+---
+
+## 13. Fuera de alcance
+
+- Comercio electrónico, carrito y pagos en línea.
+- Formularios de cualquier tipo.
+- 3D, WebGL y shaders.
+- Multi-idioma. El sitio es sólo en español.
+- Blog.
+- Producción fotográfica. Se arranca con el material existente reprocesado. Se irán
+  agregando más fotos con el tiempo, cargadas desde el panel: el diseño no debe depender de
+  ninguna imagen concreta ni requerir cambios de código para incorporarlas.
+
+---
+
+## 14. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| El movimiento fiel a la referencia infla el JS y hunde el rendimiento en móvil | Presupuesto de §8 medido al cerrar cada fase, no sólo al final |
+| La calidad de las fotos actuales no sostiene un diseño de este nivel | Se irán sumando fotos nuevas con el tiempo. Cada espacio de imagen define proporción y encuadre fijos, de modo que reemplazar una foto sea sólo subirla desde el panel |
+| Los dueños no adoptan el panel nuevo tras años de WordPress | El criterio de aceptación de la fase 1 es que editen sin ayuda, no que el panel exista |
+| Perder posicionamiento al cambiar de plataforma | Se conservan URLs y se valida en paralelo antes de mover el dominio |
