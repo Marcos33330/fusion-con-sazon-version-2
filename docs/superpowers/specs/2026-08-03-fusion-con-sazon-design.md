@@ -53,13 +53,23 @@ Dos decisiones de la referencia se descartan deliberadamente:
 - **Next.js 15**, App Router, TypeScript
 - **Payload CMS 3**, montado dentro de la misma app en `/admin`
 - **Postgres** (Neon) como base de datos
-- **Cloudflare R2** para imágenes, consumido por su API compatible con S3
+- **UploadThing** para imágenes (`@payloadcms/storage-uploadthing`)
 
-  El adaptador `@payloadcms/storage-r2` exige un *binding* de bucket del entorno de
-  Cloudflare Workers y no funciona desplegado en Vercel. Como el sitio va en Vercel, R2 se
-  usa a través de `@payloadcms/storage-s3` apuntado al endpoint S3 de R2. Se conservan las
-  ventajas de R2 —10 GB gratuitos y sin cargo por tráfico de salida, relevante en un sitio
-  cargado de fotografía— sin atar el despliegue a Workers.
+  Se evaluaron antes dos alternativas y se descartaron por motivos concretos, que conviene
+  dejar escritos para no repetir el análisis:
+
+  - **Vercel Blob:** la opción no aparece disponible en el panel de la cuenta.
+  - **Cloudflare R2:** exige habilitar R2 en el panel aceptando términos y cargando un
+    método de pago, incluso para el plan gratuito de 10 GB. Además, su adaptador nativo
+    `@payloadcms/storage-r2` requiere un *binding* del entorno de Cloudflare Workers y no
+    funciona desplegado en Vercel; habría que consumirlo por su API compatible con S3.
+
+  UploadThing tiene plan gratuito sin tarjeta y adaptador oficial de Payload.
+
+  **El proveedor de almacenamiento es intercambiable.** Es un plugin en `payload.config.ts`
+  y un par de variables de entorno; el resto del sistema —colección Media, tamaños
+  derivados, migración— no depende de cuál sea. Si más adelante el volumen de fotografía
+  justifica mover a R2 o S3, el cambio es local y de bajo riesgo.
 - **Tailwind CSS v4**, tokens de marca declarados en `@theme`
 - **GSAP 3.13** — ScrollTrigger, SplitText, CustomEase, Observer, Flip
 - **Lenis** para smooth scroll
