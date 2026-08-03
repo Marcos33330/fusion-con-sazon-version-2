@@ -1,0 +1,42 @@
+# Credenciales — NUNCA se commitean
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+.pnp
+.pnp.js
+
+# Build
+.next/
+out/
+build/
+dist/
+
+# Payload
+/media
+.payload/
+
+# Pruebas
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+coverage/
+
+# Vercel
+.vercel
+
+# Editor y sistema operativo
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
