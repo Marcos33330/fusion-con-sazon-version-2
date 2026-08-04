@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
         pathname: '/api/media/file/**',
       },
     ],
+    // Sin autorizar estos dominios, next/image rechaza las fotos servidas
+    // por UploadThing y no carga ninguna.
+    remotePatterns: [
+      { protocol: 'https', hostname: '**.ufs.sh' }, // dominio actual (v7)
+      { protocol: 'https', hostname: 'utfs.io' }, // dominio heredado
+    ],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

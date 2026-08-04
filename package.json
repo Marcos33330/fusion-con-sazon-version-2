@@ -16,12 +16,15 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
-    "test": "npm run test:unit && npm run test:e2e"
+    "test": "npm run test:unit && npm run test:e2e",
+    "migrate:wp": "node --env-file=.env --import tsx src/scripts/migrate-wordpress.ts",
+    "verificar:almacenamiento": "node --env-file=.env --import tsx src/scripts/verificar-uploadthing.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.87.0",
     "@payloadcms/next": "3.87.0",
     "@payloadcms/richtext-lexical": "3.87.0",
+    "@payloadcms/storage-uploadthing": "^3.87.0",
     "@payloadcms/ui": "3.87.0",
     "cross-env": "10.1.0",
     "graphql": "^16.8.1",
@@ -47,6 +50,7 @@
     "eslint-config-next": "16.3.0",
     "jsdom": "^29.1.1",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.5",
     "typescript": "5.9.3",
     "vitest": "4.1.10"
   },

@@ -69,6 +69,11 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    platos: Plato;
+    tortas: Torta;
+    eventos: Evento;
+    resenas: Resena;
+    paginas: Pagina;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +83,11 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    platos: PlatosSelect<false> | PlatosSelect<true>;
+    tortas: TortasSelect<false> | TortasSelect<true>;
+    eventos: EventosSelect<false> | EventosSelect<true>;
+    resenas: ResenasSelect<false> | ResenasSelect<true>;
+    paginas: PaginasSelect<false> | PaginasSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -123,6 +133,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  nombre?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -149,9 +160,11 @@ export interface User {
 export interface Media {
   id: number;
   /**
-   * Describe la foto para quien no puede verla. Obligatorio.
+   * Describe la foto para quien no puede verla. Ej: "Torta de tres leches decorada con frutillas". Obligatorio.
    */
   alt: string;
+  _key?: string | null;
+  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -163,6 +176,150 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      _key?: string | null;
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      _key?: string | null;
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      _key?: string | null;
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Los platos de catering. Marcá "Mostrar en la portada" para destacarlos.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "platos".
+ */
+export interface Plato {
+  id: number;
+  nombre: string;
+  /**
+   * Se usa en la URL. Sin espacios ni acentos. Ej: arepa-reina-pepiada
+   */
+  slug: string;
+  categoria: 'venezolana' | 'uruguaya' | 'internacional';
+  foto: number | Media;
+  galeria?: (number | Media)[] | null;
+  descripcion?: string | null;
+  destacado?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Tortas y postres. Marcá "Mostrar en la portada" para destacarlos.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tortas".
+ */
+export interface Torta {
+  id: number;
+  nombre: string;
+  /**
+   * Se usa en la URL. Sin espacios ni acentos. Ej: torta-tres-leches
+   */
+  slug: string;
+  foto: number | Media;
+  galeria?: (number | Media)[] | null;
+  descripcion?: string | null;
+  destacado?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Eventos que ya atendieron, para mostrar el trabajo hecho.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventos".
+ */
+export interface Evento {
+  id: number;
+  titulo: string;
+  /**
+   * Se usa en la URL. Sin espacios ni acentos.
+   */
+  slug: string;
+  portada: number | Media;
+  galeria?: (number | Media)[] | null;
+  descripcion?: string | null;
+  fecha?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Copiá el texto tal cual aparece en Google. No lo edites, no lo resumas y no inventes reseñas. Si no hay suficientes, se muestran menos.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resenas".
+ */
+export interface Resena {
+  id: number;
+  /**
+   * Literal, tal como lo escribió la persona.
+   */
+  texto: string;
+  autor: string;
+  fecha?: string | null;
+  estrellas: number;
+  fuente: 'google' | 'facebook' | 'instagram' | 'directa';
+  destacada?: boolean | null;
+  orden?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paginas".
+ */
+export interface Pagina {
+  id: number;
+  titulo: string;
+  /**
+   * Debe coincidir con la ruta. Ej: nosotros, contacto
+   */
+  slug: string;
+  contenido?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  seo?: {
+    titulo?: string | null;
+    descripcion?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -195,6 +352,26 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'platos';
+        value: number | Plato;
+      } | null)
+    | ({
+        relationTo: 'tortas';
+        value: number | Torta;
+      } | null)
+    | ({
+        relationTo: 'eventos';
+        value: number | Evento;
+      } | null)
+    | ({
+        relationTo: 'resenas';
+        value: number | Resena;
+      } | null)
+    | ({
+        relationTo: 'paginas';
+        value: number | Pagina;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -243,6 +420,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  nombre?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -266,6 +444,8 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _key?: T;
+  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -277,6 +457,118 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              _key?: T;
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              _key?: T;
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              _key?: T;
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "platos_select".
+ */
+export interface PlatosSelect<T extends boolean = true> {
+  nombre?: T;
+  slug?: T;
+  categoria?: T;
+  foto?: T;
+  galeria?: T;
+  descripcion?: T;
+  destacado?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tortas_select".
+ */
+export interface TortasSelect<T extends boolean = true> {
+  nombre?: T;
+  slug?: T;
+  foto?: T;
+  galeria?: T;
+  descripcion?: T;
+  destacado?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventos_select".
+ */
+export interface EventosSelect<T extends boolean = true> {
+  titulo?: T;
+  slug?: T;
+  portada?: T;
+  galeria?: T;
+  descripcion?: T;
+  fecha?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resenas_select".
+ */
+export interface ResenasSelect<T extends boolean = true> {
+  texto?: T;
+  autor?: T;
+  fecha?: T;
+  estrellas?: T;
+  fuente?: T;
+  destacada?: T;
+  orden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paginas_select".
+ */
+export interface PaginasSelect<T extends boolean = true> {
+  titulo?: T;
+  slug?: T;
+  contenido?: T;
+  seo?:
+    | T
+    | {
+        titulo?: T;
+        descripcion?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
