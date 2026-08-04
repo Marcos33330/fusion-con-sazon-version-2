@@ -1375,16 +1375,26 @@ git commit -m "feat: colecciones Platos y Tortas"
 
 ---
 
-### Task 11: Colecciones de apoyo — Eventos, Testimonios, FAQs y Páginas
+### Task 11: Colecciones de apoyo — Eventos, Reseñas y Páginas
 
 **Files:**
-- Create: `src/collections/Eventos.ts`, `src/collections/Testimonios.ts`, `src/collections/Faqs.ts`, `src/collections/Paginas.ts`
+- Create: `src/collections/Eventos.ts`, `src/collections/Resenas.ts`, `src/collections/Paginas.ts`
 - Modify: `src/payload.config.ts`
 - Test: `tests/e2e/apoyo.spec.ts`
 
 **Interfaces:**
 - Consumes: colección `media` (Tarea 9)
-- Produces: `eventos` (`titulo`, `slug`, `portada`, `galeria`, `descripcion`, `fecha`), `testimonios` (`texto`, `autor`, `contexto`, `orden`), `faqs` (`pregunta`, `respuesta`, `orden`), `paginas` (`titulo`, `slug`, `contenido`, `seo.titulo`, `seo.descripcion`)
+- Produces: `eventos` (`titulo`, `slug`, `portada`, `galeria`, `descripcion`, `fecha`), `resenas` (`texto`, `autor`, `fecha`, `estrellas`, `fuente`, `destacada`, `orden`), `paginas` (`titulo`, `slug`, `contenido`, `seo.titulo`, `seo.descripcion`)
+
+> **Cambio respecto a la versión original del plan.** La sección de preguntas frecuentes se
+> retira y su lugar lo ocupan las reseñas de Google. Para un catering la prueba social pesa más
+> que un FAQ: se contrata por confianza. No hay colección `faqs`.
+>
+> Las reseñas se cargan **a mano desde el panel**, no por la API de Google Places: esa API exige
+> facturación con tarjeta, devuelve como máximo cinco reseñas elegidas por Google y prohíbe
+> cachearlas más de 30 días, lo que sacaría la sección del renderizado estático.
+>
+> **Sólo texto literal de reseñas reales.** No se editan, no se resumen, no se inventan.
 
 - [ ] **Step 1: Escribir la prueba que falla**
 
@@ -1393,7 +1403,7 @@ Crear `tests/e2e/apoyo.spec.ts`:
 ```ts
 import { test, expect } from '@playwright/test'
 
-for (const slug of ['eventos', 'testimonios', 'faqs', 'paginas']) {
+for (const slug of ['eventos', 'resenas', 'paginas']) {
   test(`la coleccion ${slug} responde y es publica`, async ({ request }) => {
     const res = await request.get(`/api/${slug}?limit=1`)
     expect(res.status()).toBe(200)
@@ -1407,11 +1417,21 @@ test('paginas se puede buscar por slug', async ({ request }) => {
   expect(json).toHaveProperty('docs')
 })
 
-test('testimonios y faqs se pueden ordenar a mano', async ({ request }) => {
-  for (const slug of ['testimonios', 'faqs']) {
-    const res = await request.get(`/api/${slug}?sort=orden&limit=1`)
-    expect(res.status(), slug).toBe(200)
-  }
+test('las resenas se pueden ordenar a mano', async ({ request }) => {
+  const res = await request.get('/api/resenas?sort=orden&limit=1')
+  expect(res.status()).toBe(200)
+})
+
+test('se pueden pedir solo las resenas destacadas', async ({ request }) => {
+  const res = await request.get('/api/resenas?where[destacada][equals]=true')
+  expect(res.status()).toBe(200)
+  const json = await res.json()
+  expect(json).toHaveProperty('docs')
+})
+
+test('la coleccion faqs ya no existe', async ({ request }) => {
+  const res = await request.get('/api/faqs?limit=1')
+  expect(res.status()).toBe(404)
 })
 ```
 
@@ -1423,7 +1443,7 @@ npx playwright test tests/e2e/apoyo.spec.ts --project=desktop
 
 Esperado: FALLA con 404.
 
-- [ ] **Step 3: Definir las tres colecciones**
+- [ ] **Step 3: Definir Eventos y Reseñas**
 
 Crear `src/collections/Eventos.ts`:
 
@@ -1446,44 +1466,66 @@ export const Eventos: CollectionConfig = {
 }
 ```
 
-Crear `src/collections/Testimonios.ts`:
+Crear `src/collections/Resenas.ts`:
 
 ```ts
 import type { CollectionConfig } from 'payload'
 
-export const Testimonios: CollectionConfig = {
-  slug: 'testimonios',
-  labels: { singular: 'Testimonio', plural: 'Testimonios' },
+export const Resenas: CollectionConfig = {
+  slug: 'resenas',
+  labels: { singular: 'Reseña', plural: 'Reseñas' },
   access: { read: () => true },
-  admin: { useAsTitle: 'autor', defaultColumns: ['autor', 'orden'] },
+  admin: {
+    useAsTitle: 'autor',
+    defaultColumns: ['autor', 'estrellas', 'fecha', 'destacada'],
+    description:
+      'Copiá el texto tal cual aparece en Google. No lo edites, no lo resumas y no inventes reseñas.',
+  },
   defaultSort: 'orden',
   fields: [
-    { name: 'texto', label: 'Testimonio', type: 'textarea', required: true },
-    { name: 'autor', label: 'Quién lo dijo', type: 'text', required: true },
-    { name: 'contexto', label: 'Rol o contexto', type: 'text' },
+    {
+      name: 'texto',
+      label: 'Texto de la reseña',
+      type: 'textarea',
+      required: true,
+      admin: { description: 'Literal, tal como lo escribió la persona.' },
+    },
+    { name: 'autor', label: 'Quién la escribió', type: 'text', required: true },
+    { name: 'fecha', label: 'Fecha de la reseña', type: 'date' },
+    {
+      name: 'estrellas',
+      label: 'Estrellas',
+      type: 'number',
+      min: 1,
+      max: 5,
+      defaultValue: 5,
+      required: true,
+    },
+    {
+      name: 'fuente',
+      label: 'Dónde se publicó',
+      type: 'select',
+      required: true,
+      defaultValue: 'google',
+      options: [
+        { label: 'Google', value: 'google' },
+        { label: 'Facebook', value: 'facebook' },
+        { label: 'Instagram', value: 'instagram' },
+        { label: 'Directa al negocio', value: 'directa' },
+      ],
+    },
+    {
+      name: 'destacada',
+      label: 'Mostrar en la portada',
+      type: 'checkbox',
+      defaultValue: false,
+    },
     { name: 'orden', label: 'Orden', type: 'number', defaultValue: 0 },
   ],
 }
 ```
 
-Crear `src/collections/Faqs.ts`:
-
-```ts
-import type { CollectionConfig } from 'payload'
-
-export const Faqs: CollectionConfig = {
-  slug: 'faqs',
-  labels: { singular: 'Pregunta frecuente', plural: 'Preguntas frecuentes' },
-  access: { read: () => true },
-  admin: { useAsTitle: 'pregunta', defaultColumns: ['pregunta', 'orden'] },
-  defaultSort: 'orden',
-  fields: [
-    { name: 'pregunta', label: 'Pregunta', type: 'text', required: true },
-    { name: 'respuesta', label: 'Respuesta', type: 'textarea', required: true },
-    { name: 'orden', label: 'Orden', type: 'number', defaultValue: 0 },
-  ],
-}
-```
+No hay colección `faqs`: la sección de preguntas frecuentes se retiró del proyecto.
 
 - [ ] **Step 4: Definir Páginas**
 
@@ -1528,19 +1570,19 @@ El editor de texto enriquecido viene de `@payloadcms/richtext-lexical`, ya insta
 
 - [ ] **Step 5: Registrarlas y verificar**
 
-Añadir las cuatro a `collections` en `src/payload.config.ts`, luego:
+Añadir las tres a `collections` en `src/payload.config.ts`, luego:
 
 ```bash
 npx playwright test tests/e2e/apoyo.spec.ts --project=desktop
 ```
 
-Esperado: PASA, 6 pruebas.
+Esperado: PASA, 7 pruebas.
 
 - [ ] **Step 6: Commit**
 
 ```bash
 git add -A
-git commit -m "feat: colecciones Eventos, Testimonios, FAQs y Paginas"
+git commit -m "feat: colecciones Eventos, Resenas y Paginas"
 ```
 
 ---
@@ -1621,7 +1663,7 @@ export const Users: CollectionConfig = {
 }
 ```
 
-Añadir a cada colección de contenido (`Media`, `Platos`, `Tortas`, `Eventos`, `Testimonios`, `Faqs`, `Paginas`) el bloque de acceso:
+Añadir a cada colección de contenido (`Media`, `Platos`, `Tortas`, `Eventos`, `Resenas`, `Paginas`) el bloque de acceso:
 
 ```ts
 access: {
@@ -1843,7 +1885,7 @@ git commit -m "feat: migracion de imagenes desde el WordPress actual"
 
 **Files:**
 - Create: `src/lib/revalidate.ts`
-- Modify: `src/collections/Platos.ts`, `src/collections/Tortas.ts`, `src/collections/Eventos.ts`, `src/collections/Testimonios.ts`, `src/collections/Faqs.ts`, `src/collections/Paginas.ts`
+- Modify: `src/collections/Platos.ts`, `src/collections/Tortas.ts`, `src/collections/Eventos.ts`, `src/collections/Resenas.ts`, `src/collections/Paginas.ts`
 - Test: `tests/unit/revalidate.test.ts`
 
 **Interfaces:**
@@ -1908,7 +1950,7 @@ export function revalidarColeccion(slug: string): CollectionAfterChangeHook {
 
 - [ ] **Step 4: Engancharlo en cada colección**
 
-En las seis colecciones de contenido (`platos`, `tortas`, `eventos`, `testimonios`, `faqs`, `paginas`), añadir junto a `access`:
+En las cinco colecciones de contenido (`platos`, `tortas`, `eventos`, `resenas`, `paginas`), añadir junto a `access`:
 
 ```ts
 hooks: { afterChange: [revalidarColeccion('platos')] },
