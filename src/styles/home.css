@@ -77,6 +77,136 @@
   }
 }
 
+/* ---------- Tarjetas hacia las otras rutas ---------- */
+
+.seccion-tarjetas {
+  display: grid;
+  gap: 2rem;
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.tarjetas-panel {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  border-radius: 0.75rem;
+  background: var(--color-cacao);
+  color: var(--color-crema);
+}
+
+.tarjetas-panel .entrada {
+  color: color-mix(in srgb, var(--color-crema) 75%, transparent);
+}
+
+.tarjetas-todo {
+  justify-self: start;
+  margin-top: 1rem;
+  padding: 1rem 1.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-crema) 12%, transparent);
+  color: var(--color-crema);
+  text-decoration: none;
+  transition: background 0.4s var(--ease);
+}
+
+.tarjetas-todo:hover {
+  background: color-mix(in srgb, var(--color-crema) 22%, transparent);
+}
+
+.tarjetas-fila {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.tarjeta-seccion {
+  margin: 0;
+}
+
+.tarjeta-enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tarjeta-foto {
+  border-radius: 0.5rem;
+  aspect-ratio: 3 / 4;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.tarjeta-foto img,
+.tarjeta-vacia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarjeta-titulo {
+  margin: 1rem 0 0.6rem;
+  font-size: var(--t-cuerpo);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+  font-size: 0.8125rem;
+}
+
+.tarjeta-enlace:hover .chips,
+.tarjeta-enlace:focus-visible .chips {
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .seccion-tarjetas {
+    grid-template-columns: minmax(18rem, 1fr) 2fr;
+    align-items: start;
+    gap: 2.5rem;
+  }
+
+  .tarjetas-fila {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+
+  /* El desfase vertical: no es una grilla pareja, y ese desnivel es lo que
+     da el aire editorial de la referencia. */
+  .tarjeta-seccion[data-indice='0'] {
+    margin-top: 0;
+  }
+  .tarjeta-seccion[data-indice='1'] {
+    margin-top: 4rem;
+  }
+  .tarjeta-seccion[data-indice='2'] {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chips,
+  .tarjetas-todo {
+    transition: none;
+  }
+  /* Sin movimiento, esconder los chips hasta el hover deja de tener sentido. */
+  .chips {
+    opacity: 1;
+  }
+}
+
 /* ---------- Header ---------- */
 
 .cabecera {

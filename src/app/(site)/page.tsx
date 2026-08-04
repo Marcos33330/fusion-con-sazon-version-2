@@ -1,26 +1,27 @@
-import Image from 'next/image'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { Reveal } from '@/components/motion/Reveal'
-import { SplitReveal } from '@/components/motion/SplitReveal'
-import { Parallax } from '@/components/motion/Parallax'
 import { Hero } from '@/components/sections/Hero'
+import { Tarjetas } from '@/components/sections/Tarjetas'
+import { SplitReveal } from '@/components/motion/SplitReveal'
+import { Reveal } from '@/components/motion/Reveal'
 import { foto } from '@/lib/media'
 
 /**
- * Vista previa de las fundaciones con contenido real.
+ * Home de Fusión con Sazón.
  *
- * Las secciones definitivas de la Home llegan en la fase 2. Esto existe
- * para ver el sistema de marca —color, tipografia, cambio de tema, scroll—
- * aplicado sobre las fotos y los textos verdaderos del negocio.
+ * Es una puerta de entrada: lleva a las rutas internas en vez de mostrar
+ * un muestrario. Componente de servidor; sólo los envoltorios de movimiento
+ * son cliente.
  */
 export default async function Home() {
   const payload = await getPayload({ config })
 
-  // Se excluyen logos e iconos de interfaz: solo fotografia.
-  const { docs: fotos } = await payload.find({
+  const portadas = await payload.findGlobal({ slug: 'portadas', depth: 1 })
+
+  // Reserva mientras nadie haya elegido las portadas desde el panel.
+  const { docs: reserva } = await payload.find({
     collection: 'media',
-    limit: 12,
+    limit: 4,
     depth: 0,
     where: {
       and: [
@@ -32,62 +33,27 @@ export default async function Home() {
     sort: '-createdAt',
   })
 
-  const portadas = await payload.findGlobal({ slug: 'portadas', depth: 1 })
-
-  const { docs: paginas } = await payload.find({
-    collection: 'paginas',
-    where: { slug: { equals: 'nosotros' } },
-    limit: 1,
-  })
-  const nosotros = paginas[0]
+  const elegida = (campo: unknown, i: number) => foto(campo) ?? foto(reserva[i])
 
   return (
     <main id="contenido" tabIndex={-1}>
-      <Hero foto={foto(portadas.catering) ?? foto(fotos[0])} />
+      <Hero foto={elegida(portadas.catering, 0)} />
 
-      <section data-theme="light" className="seccion">
-        <SplitReveal as="h2">Nuestra cocina</SplitReveal>
-        <Reveal>
-          <p className="entrada">
-            Cocina venezolana, uruguaya e internacional, y una mesa dulce que se acuerda de
-            cada celebración.
-          </p>
-        </Reveal>
-        <div className="grilla">
-          {fotos.slice(0, 4).map((f) => (
-            <Parallax key={f.id} intensidad={8} className="tarjeta">
-              <Image
-                src={f.url ?? ''}
-                alt={f.alt ?? ''}
-                width={f.width ?? 768}
-                height={f.height ?? 768}
-                sizes="(max-width: 768px) 50vw, 25vw"
-              />
-            </Parallax>
-          ))}
-        </div>
-      </section>
+      <Tarjetas
+        portadas={{
+          catering: elegida(portadas.catering, 1),
+          tortas: elegida(portadas.tortas, 2),
+          eventos: elegida(portadas.eventos, 3),
+        }}
+      />
 
-      <section data-theme="dark" className="seccion">
-        <h2>{nosotros?.titulo ?? 'Quiénes somos'}</h2>
-        <p className="entrada">
-          Somos una pareja que comparte la misma pasión: cocinar, crear y celebrar con sabor.
-          Por más de 20 años perfeccionamos nuestras recetas, siempre con ese toque casero
-          que se siente en cada bocado.
-        </p>
-        <p className="entrada">
-          Llegamos a Uruguay hace 7 años y supimos que este era nuestro propósito: llevar el
-          verdadero sabor de casa a cada celebración.
-        </p>
-      </section>
-
-      <section data-theme="light" className="seccion">
-        <h2>
+      <section data-seccion="cierre" data-theme="dark" className="seccion">
+        <SplitReveal as="h2">
           Cada celebración tiene <em className="acento">sabor a hogar</em>
-        </h2>
-        <p className="entrada">
-          Catering · Tortas y postres · Eventos
-        </p>
+        </SplitReveal>
+        <Reveal>
+          <p className="entrada">Montevideo · La Unión · 091 842 491</p>
+        </Reveal>
       </section>
     </main>
   )
