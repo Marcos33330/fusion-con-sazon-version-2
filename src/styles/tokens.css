@@ -50,6 +50,34 @@ body {
   }
 }
 
+/* Enlace de salto: fuera de pantalla hasta que recibe el foco. */
+.saltar {
+  position: absolute;
+  left: 1rem;
+  top: -100%;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: top 0.2s var(--ease);
+}
+
+.saltar:focus-visible {
+  top: 1rem;
+}
+
+/* El foco se ve siempre, en cualquier tema. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-frambuesa);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
 .seccion {
   min-height: 100svh;
   display: grid;

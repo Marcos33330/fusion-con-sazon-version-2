@@ -1,14 +1,23 @@
 import { defineConfig, devices } from '@playwright/test'
 
+/**
+ * PROD=1 corre contra un build de produccion en el puerto 3100.
+ * Es obligatorio para medir el presupuesto de JS: en desarrollo el bundle
+ * lleva HMR y codigo sin minificar, asi que la medicion no significa nada.
+ */
+const PROD = process.env.PROD === '1'
+const PORT = PROD ? 3100 : 3000
+const BASE = `http://localhost:${PORT}`
+
 export default defineConfig({
   testDir: './tests/e2e',
   globalSetup: './tests/global-setup.ts',
-  use: { baseURL: 'http://localhost:3000' },
+  use: { baseURL: BASE },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: true,
-    timeout: 180_000,
+    command: PROD ? `npm run build && npm start -- -p ${PORT}` : 'npm run dev',
+    url: BASE,
+    reuseExistingServer: !PROD,
+    timeout: 300_000,
   },
   projects: [
     { name: 'movil', use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 } } },

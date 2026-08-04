@@ -5,7 +5,7 @@
  */
 export default function Home() {
   return (
-    <main>
+    <main id="contenido" tabIndex={-1}>
       <section data-theme="light" className="seccion">
         <h1>Fusión con Sazón</h1>
         <p className="entrada">

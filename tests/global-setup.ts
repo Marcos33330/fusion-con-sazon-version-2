@@ -7,8 +7,8 @@ import type { FullConfig } from '@playwright/test'
  * piden /admin simultaneamente en frio y todos esperan la misma compilacion,
  * desbordando el timeout. Una sola peticion secuencial previa lo evita.
  */
-export default async function globalSetup(_config: FullConfig) {
-  const base = 'http://localhost:3000'
+export default async function globalSetup(config: FullConfig) {
+  const base = (config.projects[0]?.use?.baseURL as string) ?? 'http://localhost:3000'
 
   for (const ruta of ['/', '/admin']) {
     const inicio = Date.now()
