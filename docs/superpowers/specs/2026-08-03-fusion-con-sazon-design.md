@@ -213,8 +213,28 @@ se muestran menos.
   no tiene vídeo propio, así que se resuelve como **mosaico fotográfico en movimiento** sobre
   el texto de presentación. Si más adelante aparece un vídeo, la sección lo acepta sin
   rediseño: mismo espacio, mismo encuadre.
-- **carta destacada** trae filtros: Todo · Venezolana · Uruguaya · Internacional, animados
-  con `Flip`.
+**La Home es una puerta de entrada, no un muestrario.** No lleva galería de fotos: lleva
+**tarjetas que conducen a las otras páginas**, igual que "Featured Work" en la referencia, que
+no muestra los proyectos sino que invita a entrar. Tres tarjetas — Catering, Tortas y Postres,
+Eventos — cada una con una foto de portada y su enlace. La carta completa vive en su propia
+ruta, que es donde alguien la consulta buscando un plato.
+
+- **carta destacada** en la Home son esas tres tarjetas. Los filtros por cocina
+  (Todo · Venezolana · Uruguaya · Internacional, animados con `Flip`) viven en `/catering`,
+  no en la Home.
+
+**Composición exacta de esa sección**, calcada de la referencia:
+
+- **Columna izquierda en cacao**, alrededor de un tercio del ancho: título en Fraunces grande
+  y un párrafo corto de descripción. Debajo, separada por un espacio, una **segunda tarjeta**
+  con el enlace de "ver todo" y un punto de acento.
+- **Fila de tarjetas a la derecha**, en formato vertical. Van con **alturas distintas y
+  desfasadas verticalmente entre sí**: no es una grilla pareja, y ese desfase es justamente lo
+  que da el aire editorial.
+- Fondo de la sección en crema. Las tarjetas no muestran etiqueta hasta el hover, momento en
+  que aparecen los chips y el botón que sigue al cursor (recursos 7 del apartado anterior).
+- En móvil el desfase se anula y las tarjetas se apilan: mantener alturas desiguales en una
+  columna angosta se lee como un error de maquetado, no como una decisión.
 - **servicios** va numerada: 01 Catering · 02 Tortas y Postres · 03 Eventos.
 - Los temas alternan crema y cacao por sección; el header invierte su color al cruzarlas.
 
@@ -246,6 +266,13 @@ Dos observaciones registradas al aprobarse la lista:
 - **Titular partido (3).** "Fusión con Sazón" tiene 16 caracteres frente a los 28 de la
   referencia. Separarlo a los bordes extremos rompería la lectura como frase única, así que la
   separación se limita a lo que mantenga legible la línea, en lugar de anclarla al viewport.
+
+**Intensidad del movimiento.** La fase 2 lleva movimiento ligado al scroll de forma
+deliberada y densa, no decorativa: reveals de texto línea por línea al entrar en viewport,
+parallax en las fotos de las tarjetas, el hero fijado que escala, las filas de servicios que
+se apilan, y el desfase de las tarjetas acentuándose con el scroll. Todo con el mismo easing
+y todo apagable con `prefers-reduced-motion`. El presupuesto de JS bloqueante de §8 sigue
+mandando: si una animación no entra en él, no entra.
 
 El **cursor propio (9)** sólo se activa en dispositivos con puntero fino (`hover: hover` y
 `pointer: fine`) y se desactiva bajo `prefers-reduced-motion`. Nunca reemplaza el foco de teclado.
