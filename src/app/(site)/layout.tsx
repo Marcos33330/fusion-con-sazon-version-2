@@ -1,6 +1,7 @@
 import React from 'react'
 import '@/styles/tokens.css'
 import '@/styles/typography.css'
+import '@/styles/home.css'
 import 'lenis/dist/lenis.css'
 import { fraunces, nunito } from '@/lib/fonts'
 import { SmoothScroll } from '@/lib/lenis/SmoothScroll'

@@ -1,6 +1,9 @@
 import Image from 'next/image'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { Reveal } from '@/components/motion/Reveal'
+import { SplitReveal } from '@/components/motion/SplitReveal'
+import { Parallax } from '@/components/motion/Parallax'
 
 /**
  * Vista previa de las fundaciones con contenido real.
@@ -47,14 +50,16 @@ export default async function Home() {
       </section>
 
       <section data-theme="light" className="seccion">
-        <h2>Nuestra cocina</h2>
-        <p className="entrada">
-          {fotos.length} de las {261} fotos migradas del sitio actual, servidas desde
-          UploadThing en tres tamaños.
-        </p>
+        <SplitReveal as="h2">Nuestra cocina</SplitReveal>
+        <Reveal>
+          <p className="entrada">
+            Cocina venezolana, uruguaya e internacional, y una mesa dulce que se acuerda de
+            cada celebración.
+          </p>
+        </Reveal>
         <div className="grilla">
-          {fotos.map((f) => (
-            <figure key={f.id} className="tarjeta">
+          {fotos.slice(0, 4).map((f) => (
+            <Parallax key={f.id} intensidad={8} className="tarjeta">
               <Image
                 src={f.url ?? ''}
                 alt={f.alt ?? ''}
@@ -62,7 +67,7 @@ export default async function Home() {
                 height={f.height ?? 768}
                 sizes="(max-width: 768px) 50vw, 25vw"
               />
-            </figure>
+            </Parallax>
           ))}
         </div>
       </section>

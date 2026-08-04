@@ -1,0 +1,17 @@
+/* Estilos de las secciones de la Home. */
+
+/* El estado inicial se aplica SOLO cuando el movimiento está activo. Si se
+   pusiera siempre, apagar el movimiento dejaría el contenido invisible —
+   que es el fallo clásico de animar por scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='pendiente'] {
+    opacity: 0;
+  }
+}
+
+/* Cada línea recorta su propio desbordamiento para que el texto entre
+   "desde abajo" en vez de aparecer de golpe. */
+[data-split] .linea {
+  display: block;
+  overflow: hidden;
+}

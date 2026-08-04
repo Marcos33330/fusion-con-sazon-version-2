@@ -3,6 +3,18 @@ import AxeBuilder from '@axe-core/playwright'
 
 test('la home no tiene violaciones de accesibilidad detectables', async ({ page }) => {
   await page.goto('/')
+
+  // Analizar a mitad de una animacion da falsos positivos de contraste: un
+  // texto en opacidad 0,4 sobre su fondo no cumple, aunque su estado final
+  // si. Se espera a que no quede ningun reveal en curso.
+  await page.evaluate(() =>
+    document.querySelectorAll('[data-reveal]').forEach((e) => e.scrollIntoView()),
+  )
+  await expect
+    .poll(() => page.locator('[data-reveal="pendiente"]').count(), { timeout: 15_000 })
+    .toBe(0)
+  await page.evaluate(() => window.scrollTo(0, 0))
+
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
 
   // Se listan los ids para que el fallo diga QUE se rompio, no solo cuantas.
