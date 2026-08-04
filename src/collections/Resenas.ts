@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidarColeccion } from '@/lib/revalidate'
+
 /**
  * Reseñas reales de clientes. Reemplaza al acordeon de preguntas frecuentes
  * de la referencia: para un catering la prueba social pesa mas que un FAQ,
@@ -25,6 +27,7 @@ export const Resenas: CollectionConfig = {
       'Copiá el texto tal cual aparece en Google. No lo edites, no lo resumas y no inventes reseñas. Si no hay suficientes, se muestran menos.',
   },
   defaultSort: 'orden',
+  hooks: { afterChange: [revalidarColeccion('resenas')] },
   fields: [
     {
       name: 'texto',

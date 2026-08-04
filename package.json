@@ -16,7 +16,9 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
-    "test": "npm run test:unit && npm run test:e2e"
+    "test": "npm run test:unit && npm run test:e2e",
+    "migrate:wp": "node --env-file=.env --import tsx src/scripts/migrate-wordpress.ts",
+    "verificar:almacenamiento": "node --env-file=.env --import tsx src/scripts/verificar-uploadthing.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.87.0",

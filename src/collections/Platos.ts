@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidarColeccion } from '@/lib/revalidate'
+
 export const Platos: CollectionConfig = {
   slug: 'platos',
   labels: { singular: 'Plato', plural: 'Platos' },
@@ -14,6 +16,7 @@ export const Platos: CollectionConfig = {
     defaultColumns: ['nombre', 'categoria', 'destacado'],
     description: 'Los platos de catering. Marcá "Mostrar en la portada" para destacarlos.',
   },
+  hooks: { afterChange: [revalidarColeccion('platos')] },
   fields: [
     { name: 'nombre', label: 'Nombre', type: 'text', required: true },
     {

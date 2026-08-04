@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidarColeccion } from '@/lib/revalidate'
+
 export const Eventos: CollectionConfig = {
   slug: 'eventos',
   labels: { singular: 'Evento', plural: 'Eventos' },
@@ -15,6 +17,7 @@ export const Eventos: CollectionConfig = {
     description: 'Eventos que ya atendieron, para mostrar el trabajo hecho.',
   },
   defaultSort: '-fecha',
+  hooks: { afterChange: [revalidarColeccion('eventos')] },
   fields: [
     { name: 'titulo', label: 'Título', type: 'text', required: true },
     {

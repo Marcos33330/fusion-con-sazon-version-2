@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidarColeccion } from '@/lib/revalidate'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Imagen', plural: 'Imágenes' },
@@ -17,6 +19,7 @@ export const Media: CollectionConfig = {
       { name: 'hero', width: 1920, position: 'centre' },
     ],
   },
+  hooks: { afterChange: [revalidarColeccion('media')] },
   fields: [
     {
       name: 'alt',

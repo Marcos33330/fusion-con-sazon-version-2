@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidarColeccion } from '@/lib/revalidate'
+
 /**
  * Las tortas y postres NO se clasifican por cocina: a diferencia de los
  * platos, no tiene sentido separarlas en venezolana, uruguaya e
@@ -19,6 +21,7 @@ export const Tortas: CollectionConfig = {
     defaultColumns: ['nombre', 'destacado'],
     description: 'Tortas y postres. Marcá "Mostrar en la portada" para destacarlos.',
   },
+  hooks: { afterChange: [revalidarColeccion('tortas')] },
   fields: [
     { name: 'nombre', label: 'Nombre', type: 'text', required: true },
     {

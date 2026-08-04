@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidarColeccion } from '@/lib/revalidate'
+
 /**
  * Sostiene los textos largos de Nosotros y Contacto, que la fase 3 consume
  * buscando por slug.
@@ -14,6 +16,7 @@ export const Paginas: CollectionConfig = {
     delete: ({ req }) => Boolean(req.user),
   },
   admin: { useAsTitle: 'titulo', defaultColumns: ['titulo', 'slug'] },
+  hooks: { afterChange: [revalidarColeccion('paginas')] },
   fields: [
     { name: 'titulo', label: 'Título', type: 'text', required: true },
     {
