@@ -291,7 +291,18 @@ el hero, pero como **imagen pre-renderizada**, no como WebGL. La lectura del có
 Presupuestos concretos, verificables:
 
 - **JavaScript de la ruta pública:** menos de 200 KB comprimido. Se cargan sólo los plugins
-  GSAP en uso; nada de Lottie ni de reproductor de vídeo de terceros.
+  GSAP en uso; nada de Lottie ni de reproductor de vídeo de terceros. **Este número no se
+  mueve:** es el que percibe quien entra al sitio.
+- **JavaScript bloqueante** (el que llega antes de que la página termine de cargar y compite
+  con la primera pintura): menos de 160 KB comprimido. El motor de animación y los plugins
+  bajo demanda llegan después y no cuentan aquí.
+
+  Este segundo límite empezó en 140 KB y se subió a 160 el 2026-08-04. El motivo: React 19
+  más Next 16 App Router ocupan **111 KB comprimidos por sí solos**, y ese piso no se recorta
+  sin cambiar de framework. Dejaba 29 KB para todo el código propio, lo que habría obligado a
+  renunciar a recursos ya aprobados. A cambio se adopta una regla estructural: **las secciones
+  son componentes de servidor**, y sólo los envoltorios de movimiento y los componentes con
+  estado propio llevan `'use client'`.
 - **LCP en móvil de gama media:** por debajo de 2.5 s.
 - **CLS:** por debajo de 0.1. Toda imagen declara proporción.
 - **Lighthouse en móvil:** 90 o más en Rendimiento y en Accesibilidad.

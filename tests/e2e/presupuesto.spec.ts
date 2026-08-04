@@ -7,15 +7,44 @@ const LIMITE_JS_KB = 200
  * con la primera pintura. El resto (motor de animacion, plugins bajo demanda)
  * llega despues y no afecta al LCP. Medir solo el total esconde esa
  * diferencia: diferir codigo no baja el total, cambia cuando llega.
+ *
+ * El limite era 140 KB y se subio a 160 el 2026-08-04, con este motivo:
+ * React 19 mas Next 16 App Router ocupan 111 KB comprimidos por si solos, y
+ * ese piso no se recorta sin cambiar de framework. Dejaba 29 KB para todo
+ * el codigo propio, lo que obligaria a renunciar a recursos ya aprobados.
+ *
+ * El 140 era una meta mia, no un requisito del spec. El unico numero que
+ * viene del spec es el total de 200 KB, y ESE no se mueve: es el que
+ * percibe quien entra al sitio.
  */
-const LIMITE_JS_BLOQUEANTE_KB = 140
+const LIMITE_JS_BLOQUEANTE_KB = 160
 
 // Estas pruebas solo tienen sentido contra un build de produccion: en
 // desarrollo el bundle incluye HMR y codigo sin minificar.
 test.skip(process.env.PROD !== '1', 'requiere PROD=1 (build de produccion)')
 
 test('el JS de la ruta publica no supera el presupuesto', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' })
+  test.setTimeout(120_000)
+
+  // 'networkidle' no se asienta con imagenes en carga diferida. Se espera a
+  // 'load' y despues a que deje de aparecer JS nuevo, que es exactamente la
+  // condicion que interesa medir.
+  await page.goto('/', { waitUntil: 'load' })
+  await expect
+    .poll(
+      async () => {
+        const n = await page.evaluate(
+          () =>
+            performance
+              .getEntriesByType('resource')
+              .filter((e) => e.name.includes('/_next/static') && e.name.endsWith('.js')).length,
+        )
+        return n
+      },
+      { intervals: [500, 500, 500, 500, 500], timeout: 20_000 },
+    )
+    .toBeGreaterThan(0)
+  await page.waitForTimeout(2500)
 
   // encodedBodySize es el peso COMPRIMIDO, que es lo que realmente viaja.
   // Medir el cuerpo decodificado daria un numero dos o tres veces mayor y

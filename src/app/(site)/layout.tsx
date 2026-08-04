@@ -6,6 +6,7 @@ import 'lenis/dist/lenis.css'
 import { fraunces, nunito } from '@/lib/fonts'
 import { SmoothScroll } from '@/lib/lenis/SmoothScroll'
 import { ThemeObserver } from '@/lib/theme/ThemeObserver'
+import { Header } from '@/components/ui/Header'
 
 export const metadata = {
   title: 'Fusión con Sazón',
@@ -22,6 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <a href="#contenido" className="saltar">
           Saltar al contenido
         </a>
+        <Header />
         <ThemeObserver />
         <SmoothScroll>{children}</SmoothScroll>
       </body>

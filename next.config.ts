@@ -7,6 +7,10 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // El build de medicion escribe en su propio directorio: si compartiera
+  // .next con el servidor de desarrollo, Windows bloquea los archivos y el
+  // build muere con EPERM. Asi el presupuesto se puede medir sin bajar el dev.
+  distDir: process.env.PROD === '1' ? '.next-prod' : '.next',
   images: {
     localPatterns: [
       {

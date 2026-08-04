@@ -15,3 +15,97 @@
   display: block;
   overflow: hidden;
 }
+
+/* ---------- Header ---------- */
+
+.cabecera {
+  position: fixed;
+  top: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 50;
+  display: flex;
+  gap: 0.5rem;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.9375rem;
+}
+
+.pildora {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-cacao) 88%, transparent);
+  backdrop-filter: blur(1.2rem);
+  color: var(--color-crema);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    opacity 0.5s var(--ease),
+    scale 0.5s var(--ease),
+    translate 0.5s var(--ease);
+}
+
+/* Colapsar oculta la navegación visualmente sin sacarla del árbol de
+   accesibilidad: sigue enfocable y anunciable. */
+[data-header='colapsado'] .navegacion {
+  opacity: 0;
+  scale: 0.9;
+  translate: 0 -0.5rem;
+  pointer-events: none;
+}
+
+/* Si alguien llega por teclado, vuelve a aparecer. */
+[data-header='colapsado'] .navegacion:focus-within {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* Intercambio de texto en hover: dos copias apiladas que se desplazan. */
+.enlace {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1.3em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace-texto {
+  display: block;
+  transition: translate 0.45s var(--ease);
+}
+
+.enlace-copia {
+  position: absolute;
+  inset: 0;
+  translate: 0 100%;
+}
+
+.enlace:hover .enlace-texto,
+.enlace:focus-visible .enlace-texto {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pildora,
+  .enlace-texto {
+    transition: none;
+  }
+  .enlace:hover .enlace-texto,
+  .enlace:focus-visible .enlace-texto {
+    translate: 0;
+  }
+  .enlace-copia {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .cabecera .navegacion {
+    display: none;
+  }
+}
