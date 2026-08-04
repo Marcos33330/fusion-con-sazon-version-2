@@ -4,6 +4,8 @@ import { Hero } from '@/components/sections/Hero'
 import { Tarjetas } from '@/components/sections/Tarjetas'
 import { Servicios } from '@/components/sections/Servicios'
 import { Nosotros } from '@/components/sections/Nosotros'
+import { Resenas } from '@/components/sections/Resenas'
+import { Cta } from '@/components/sections/Cta'
 import { SplitReveal } from '@/components/motion/SplitReveal'
 import { Reveal } from '@/components/motion/Reveal'
 import { foto } from '@/lib/media'
@@ -46,6 +48,14 @@ export default async function Home() {
 
   const elegida = (campo: unknown, i: number) => foto(campo) ?? foto(reserva[i])
 
+  const { docs: resenas } = await payload.find({
+    collection: 'resenas',
+    where: { destacada: { equals: true } },
+    limit: 6,
+    sort: 'orden',
+    depth: 0,
+  })
+
   return (
     <main id="contenido" tabIndex={-1}>
       <Hero foto={elegida(portadas.catering, 0)} />
@@ -66,14 +76,9 @@ export default async function Home() {
         fondo={elegida(portadas.nosotrosFondo, 1)}
       />
 
-      <section data-seccion="cierre" data-theme="dark" className="seccion">
-        <SplitReveal as="h2">
-          Cada celebración tiene <em className="acento">sabor a hogar</em>
-        </SplitReveal>
-        <Reveal>
-          <p className="entrada">Montevideo · La Unión · 091 842 491</p>
-        </Reveal>
-      </section>
+      <Resenas items={resenas} />
+
+      <Cta />
     </main>
   )
 }

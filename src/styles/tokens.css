@@ -78,6 +78,21 @@ main:focus {
   outline: none;
 }
 
+/* Cada sección pinta su propio fondo en lugar de depender del body.
+   El body tarda 0,6 s en cambiar de color, y durante esa transición el
+   contenido de una sección oscura quedaba sobre crema: el "5,0" en ámbar
+   daba 1,98 de contraste en vez de los 3,0 que exige WCAG. La transición
+   global del body se conserva, pero ya no gobierna la legibilidad. */
+section[data-theme='light'] {
+  background: var(--color-crema);
+  color: var(--color-cacao);
+}
+
+section[data-theme='dark'] {
+  background: var(--color-cacao);
+  color: var(--color-crema);
+}
+
 .seccion {
   min-height: 100svh;
   display: grid;

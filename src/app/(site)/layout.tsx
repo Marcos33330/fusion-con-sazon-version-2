@@ -7,6 +7,7 @@ import { fraunces, nunito } from '@/lib/fonts'
 import { SmoothScroll } from '@/lib/lenis/SmoothScroll'
 import { ThemeObserver } from '@/lib/theme/ThemeObserver'
 import { Header } from '@/components/ui/Header'
+import { BotonWhatsapp } from '@/components/ui/BotonWhatsapp'
 
 export const metadata = {
   title: 'Fusión con Sazón',
@@ -26,6 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Header />
         <ThemeObserver />
         <SmoothScroll>{children}</SmoothScroll>
+        <BotonWhatsapp />
       </body>
     </html>
   )

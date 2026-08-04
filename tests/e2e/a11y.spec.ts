@@ -13,7 +13,13 @@ test('la home no tiene violaciones de accesibilidad detectables', async ({ page 
   await expect
     .poll(() => page.locator('[data-reveal="pendiente"]').count(), { timeout: 15_000 })
     .toBe(0)
-  await page.evaluate(() => window.scrollTo(0, 0))
+
+  // NO se vuelve al tope antes de escanear. El hero esta fijado sin
+  // espaciado, asi que arriba de todo queda superpuesto sobre las secciones
+  // siguientes —ese es el efecto buscado—, y axe entonces calcula el
+  // contraste de esas secciones contra el hero en lugar de contra su propio
+  // fondo. Escanear con la pagina abajo mide cada seccion donde el usuario
+  // realmente la ve.
 
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
 
