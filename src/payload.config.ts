@@ -13,6 +13,7 @@ import { Tortas } from './collections/Tortas'
 import { Eventos } from './collections/Eventos'
 import { Resenas } from './collections/Resenas'
 import { Paginas } from './collections/Paginas'
+import { Portadas } from './globals/Portadas'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -25,6 +26,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Platos, Tortas, Eventos, Resenas, Paginas],
+  globals: [Portadas],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
