@@ -207,6 +207,162 @@
   }
 }
 
+/* ---------- Nosotros ---------- */
+
+.seccion-nosotros {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.nosotros-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.nosotros-fondo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Garantiza contraste sin importar qué foto carguen desde el panel. */
+.nosotros-velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-crema) 40%, transparent) 0%,
+    color-mix(in srgb, var(--color-crema) 92%, transparent) 55%
+  );
+}
+
+.nosotros-contenido {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.nosotros-retrato img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Sin recorte: la foto viene recortada del fondo y el encuadre importa. */
+  object-fit: contain;
+}
+
+.nosotros-texto {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+
+.nosotros-texto h2 {
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+}
+
+/* El crema sobre frambuesa da 4,39 de contraste y WCAG AA exige 4,5: se
+   queda a 0,11. Es un choque real entre dos colores de la marca, asi que
+   se resuelve sin tocarlos: blanco puro sube el contraste a 4,66, y la
+   negrita ademas mejora la legibilidad del boton. El crema se reserva para
+   texto sobre cacao, donde sobra contraste. */
+.cta-boton {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 1.1rem 2rem;
+  border-radius: 999px;
+  background: var(--color-frambuesa);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: scale 0.35s var(--ease);
+}
+
+.cta-boton:hover {
+  scale: 1.04;
+}
+
+/* ---------- Servicios ---------- */
+
+.seccion-servicios {
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.servicios-lista {
+  list-style: none;
+  margin: 3rem 0 0;
+  padding: 0;
+}
+
+/* Cada fila con su tono: la escala neutra derivada del cacao va oscureciendo
+   hacia abajo, igual que en la referencia. */
+.servicio[data-tono='0'] {
+  background: var(--color-n-6);
+}
+.servicio[data-tono='1'] {
+  background: var(--color-n-5);
+}
+.servicio[data-tono='2'] {
+  background: var(--color-n-4);
+}
+
+.servicio-enlace {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--color-cacao);
+  text-decoration: none;
+}
+
+.servicio-titulo,
+.servicio-numero {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--t-titulo);
+}
+
+/* 0,55 daba 2,99 de contraste sobre el tono mas oscuro de la escala, y el
+   minimo para texto grande es 3,0: fallaba por una centesima, y solo en la
+   tercera fila. Es el problema de atenuar con opacidad sobre fondos que
+   varian. */
+.servicio-numero {
+  opacity: 0.7;
+}
+
+@media (min-width: 900px) {
+  .nosotros-contenido {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  /* Las filas se apilan al scrollear: cada una queda fija bajo la anterior. */
+  .servicio {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+@media (max-width: 899px) {
+  /* En móvil el retrato compite con el texto por un ancho que no alcanza:
+     el velo se vuelve opaco y el retrato pasa a ser secundario. */
+  .nosotros-velo {
+    background: color-mix(in srgb, var(--color-crema) 92%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-boton {
+    transition: none;
+  }
+  .cta-boton:hover {
+    scale: 1;
+  }
+}
+
 /* ---------- Header ---------- */
 
 .cabecera {

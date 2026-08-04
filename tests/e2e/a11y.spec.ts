@@ -17,8 +17,13 @@ test('la home no tiene violaciones de accesibilidad detectables', async ({ page 
 
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
 
-  // Se listan los ids para que el fallo diga QUE se rompio, no solo cuantas.
-  expect(violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([])
+  // Se lista el selector y el detalle de cada nodo para que el fallo diga
+  // QUE elemento se rompio, no solo cuantos. Sin esto hay que salir a
+  // buscarlo a mano.
+  const detalle = violations.flatMap((v) =>
+    v.nodes.map((n) => `${v.id} → ${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''}`),
+  )
+  expect(detalle).toEqual([])
 })
 
 test('el contenido se lee con JavaScript desactivado', async ({ browser }) => {
