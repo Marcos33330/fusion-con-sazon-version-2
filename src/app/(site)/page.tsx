@@ -4,6 +4,8 @@ import config from '@payload-config'
 import { Reveal } from '@/components/motion/Reveal'
 import { SplitReveal } from '@/components/motion/SplitReveal'
 import { Parallax } from '@/components/motion/Parallax'
+import { Hero } from '@/components/sections/Hero'
+import { foto } from '@/lib/media'
 
 /**
  * Vista previa de las fundaciones con contenido real.
@@ -30,6 +32,8 @@ export default async function Home() {
     sort: '-createdAt',
   })
 
+  const portadas = await payload.findGlobal({ slug: 'portadas', depth: 1 })
+
   const { docs: paginas } = await payload.find({
     collection: 'paginas',
     where: { slug: { equals: 'nosotros' } },
@@ -39,15 +43,7 @@ export default async function Home() {
 
   return (
     <main id="contenido" tabIndex={-1}>
-      <section data-theme="dark" className="seccion hero">
-        <h1>
-          Fusión con <em className="acento">Sazón</em>
-        </h1>
-        <p className="entrada grande">
-          Cada plato es una experiencia y cada evento un motivo para celebrar.
-        </p>
-        <p className="pie">Montevideo · La Unión</p>
-      </section>
+      <Hero foto={foto(portadas.catering) ?? foto(fotos[0])} />
 
       <section data-theme="light" className="seccion">
         <SplitReveal as="h2">Nuestra cocina</SplitReveal>
