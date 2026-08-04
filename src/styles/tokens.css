@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Marca — muestreados del logotipo, no aproximados.
+     Cacao y frambuesa coinciden con el CSS del sitio actual. */
+  --color-cacao: #33180a;
+  --color-frambuesa: #e80541;
+  --color-ambar: #f8a010;
+  --color-crema: #fdf8f2;
+
+  /* Escala neutra derivada del cacao */
+  --color-n-0: #33180a;
+  --color-n-1: #4a2e1e;
+  --color-n-2: #6e5545;
+  --color-n-3: #9a8375;
+  --color-n-4: #c4b3a8;
+  --color-n-5: #e3d9d1;
+  --color-n-6: #f5efe9;
+}
+
+:root {
+  /* Easing unico de todo el sitio. No introducir ningun otro. */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+
+  /* Tema por defecto: crema */
+  --bg: var(--color-crema);
+  --fg: var(--color-cacao);
+  --navColor: var(--color-cacao);
+}
+
+[data-theme='dark'] {
+  --bg: var(--color-cacao);
+  --fg: var(--color-crema);
+  --navColor: var(--color-crema);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}

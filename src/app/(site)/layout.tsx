@@ -1,19 +1,16 @@
 import React from 'react'
-import './styles.css'
+import '@/styles/tokens.css'
 
 export const metadata = {
-  description: 'A blank template using Payload in a Next.js app.',
-  title: 'Payload Blank Template',
+  title: 'Fusión con Sazón',
+  description:
+    'Catering, tortas y postres, y eventos en Montevideo. Cada plato es una experiencia.',
 }
 
-export default async function RootLayout(props: { children: React.ReactNode }) {
-  const { children } = props
-
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <main>{children}</main>
-      </body>
+    <html lang="es" data-theme="light">
+      <body>{children}</body>
     </html>
   )
 }
