@@ -14,9 +14,16 @@ test('el contenido se lee con JavaScript desactivado', async ({ browser }) => {
   const page = await ctx.newPage()
   await page.goto('/')
 
-  await expect(page.locator('h1')).toContainText('Fusión con Sazón')
-  await expect(page.locator('main')).toContainText('Quiénes somos')
-  await expect(page.locator('main')).toContainText('Eventos')
+  // Se comprueba que llegue contenido real renderizado en el servidor, sin
+  // atarse a frases concretas: la prueba no debe romperse cada vez que
+  // cambia una linea de copy.
+  await expect(page.locator('h1')).toContainText('Fusión con')
+
+  const encabezados = await page.locator('h1, h2').count()
+  expect(encabezados, 'la pagina llego sin encabezados').toBeGreaterThanOrEqual(3)
+
+  const texto = (await page.locator('main').innerText()).trim()
+  expect(texto.length, 'el contenido no se renderizo en el servidor').toBeGreaterThan(200)
 
   await ctx.close()
 })
