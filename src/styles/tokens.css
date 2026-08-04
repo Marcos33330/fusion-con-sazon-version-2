@@ -37,4 +37,30 @@
 body {
   background: var(--bg);
   color: var(--fg);
+  /* La transicion es lo que convierte el cambio de tema en un gesto
+     y no en un parpadeo. Mismo easing que todo el resto del sitio. */
+  transition:
+    background-color 0.6s var(--ease),
+    color 0.6s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+
+.seccion {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  padding: 6rem clamp(1.5rem, 5vw, 6rem);
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.entrada {
+  max-width: 46ch;
+  color: color-mix(in srgb, var(--fg) 75%, transparent);
 }

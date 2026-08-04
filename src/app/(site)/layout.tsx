@@ -4,6 +4,7 @@ import '@/styles/typography.css'
 import 'lenis/dist/lenis.css'
 import { fraunces, nunito } from '@/lib/fonts'
 import { SmoothScroll } from '@/lib/lenis/SmoothScroll'
+import { ThemeObserver } from '@/lib/theme/ThemeObserver'
 
 export const metadata = {
   title: 'Fusión con Sazón',
@@ -15,6 +16,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <html lang="es" data-theme="light" className={`${fraunces.variable} ${nunito.variable}`}>
       <body>
+        <ThemeObserver />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
