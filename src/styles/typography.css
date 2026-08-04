@@ -1,0 +1,40 @@
+/* Escala fluida con suelo en rem.
+   Escala con el viewport SIN ignorar el tamano de letra que el usuario
+   configuro en su navegador — a diferencia del font-size en vw puro
+   sobre html, que incumple WCAG 1.4.4. */
+:root {
+  --t-display: clamp(2.75rem, 1.5rem + 6vw, 7rem);
+  --t-titulo: clamp(1.75rem, 1.1rem + 2.6vw, 3.25rem);
+  --t-cuerpo: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+}
+
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--t-cuerpo);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+.t-display,
+.t-titulo {
+  font-family: var(--font-display), Georgia, serif;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1,
+.t-display {
+  font-size: var(--t-display);
+}
+
+h2,
+.t-titulo {
+  font-size: var(--t-titulo);
+}
+
+h3 {
+  font-size: var(--t-cuerpo);
+}

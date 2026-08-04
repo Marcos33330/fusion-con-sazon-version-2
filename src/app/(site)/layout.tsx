@@ -1,5 +1,7 @@
 import React from 'react'
 import '@/styles/tokens.css'
+import '@/styles/typography.css'
+import { fraunces, nunito } from '@/lib/fonts'
 
 export const metadata = {
   title: 'Fusión con Sazón',
@@ -9,7 +11,7 @@ export const metadata = {
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" data-theme="light">
+    <html lang="es" data-theme="light" className={`${fraunces.variable} ${nunito.variable}`}>
       <body>{children}</body>
     </html>
   )
