@@ -1,0 +1,590 @@
+/* Estilos de las secciones de la Home. */
+
+/* El estado inicial se aplica SOLO cuando el movimiento está activo. Si se
+   pusiera siempre, apagar el movimiento dejaría el contenido invisible —
+   que es el fallo clásico de animar por scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='pendiente'] {
+    opacity: 0;
+  }
+}
+
+/* Cada línea recorta su propio desbordamiento para que el texto entre
+   "desde abajo" en vez de aparecer de golpe. */
+[data-split] .linea {
+  display: block;
+  overflow: hidden;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  padding: 8rem clamp(1.5rem, 5vw, 6rem) 4rem;
+}
+
+.hero-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  will-change: transform;
+}
+
+.hero-fondo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+}
+
+.hero-titular {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+}
+
+/* El titular se separa hacia los bordes, pero con tope: "Fusión con Sazón"
+   tiene 16 caracteres y anclarlo al viewport rompería la lectura como
+   frase única. */
+.hero-parte {
+  display: block;
+}
+
+.hero-pie {
+  position: relative;
+  z-index: 1;
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+
+@media (min-width: 1100px) {
+  .hero-titular {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    max-width: 88rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+/* ---------- Tarjetas hacia las otras rutas ---------- */
+
+.seccion-tarjetas {
+  display: grid;
+  gap: 2rem;
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.tarjetas-panel {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  border-radius: 0.75rem;
+  background: var(--color-cacao);
+  color: var(--color-crema);
+}
+
+.tarjetas-panel .entrada {
+  color: color-mix(in srgb, var(--color-crema) 75%, transparent);
+}
+
+.tarjetas-todo {
+  justify-self: start;
+  margin-top: 1rem;
+  padding: 1rem 1.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-crema) 12%, transparent);
+  color: var(--color-crema);
+  text-decoration: none;
+  transition: background 0.4s var(--ease);
+}
+
+.tarjetas-todo:hover {
+  background: color-mix(in srgb, var(--color-crema) 22%, transparent);
+}
+
+.tarjetas-fila {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.tarjeta-seccion {
+  margin: 0;
+}
+
+.tarjeta-enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tarjeta-foto {
+  border-radius: 0.5rem;
+  aspect-ratio: 3 / 4;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.tarjeta-foto img,
+.tarjeta-vacia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarjeta-titulo {
+  margin: 1rem 0 0.6rem;
+  font-size: var(--t-cuerpo);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+  font-size: 0.8125rem;
+}
+
+.tarjeta-enlace:hover .chips,
+.tarjeta-enlace:focus-visible .chips {
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .seccion-tarjetas {
+    grid-template-columns: minmax(18rem, 1fr) 2fr;
+    align-items: start;
+    gap: 2.5rem;
+  }
+
+  .tarjetas-fila {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+
+  /* El desfase vertical: no es una grilla pareja, y ese desnivel es lo que
+     da el aire editorial de la referencia. */
+  .tarjeta-seccion[data-indice='0'] {
+    margin-top: 0;
+  }
+  .tarjeta-seccion[data-indice='1'] {
+    margin-top: 4rem;
+  }
+  .tarjeta-seccion[data-indice='2'] {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chips,
+  .tarjetas-todo {
+    transition: none;
+  }
+  /* Sin movimiento, esconder los chips hasta el hover deja de tener sentido. */
+  .chips {
+    opacity: 1;
+  }
+}
+
+/* ---------- Nosotros ---------- */
+
+.seccion-nosotros {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.nosotros-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.nosotros-fondo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Garantiza contraste sin importar qué foto carguen desde el panel. */
+.nosotros-velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-crema) 40%, transparent) 0%,
+    color-mix(in srgb, var(--color-crema) 92%, transparent) 55%
+  );
+}
+
+.nosotros-contenido {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.nosotros-retrato img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Sin recorte: la foto viene recortada del fondo y el encuadre importa. */
+  object-fit: contain;
+}
+
+.nosotros-texto {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+
+.nosotros-texto h2 {
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+}
+
+/* El crema sobre frambuesa da 4,39 de contraste y WCAG AA exige 4,5: se
+   queda a 0,11. Es un choque real entre dos colores de la marca, asi que
+   se resuelve sin tocarlos: blanco puro sube el contraste a 4,66, y la
+   negrita ademas mejora la legibilidad del boton. El crema se reserva para
+   texto sobre cacao, donde sobra contraste. */
+.cta-boton {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 1.1rem 2rem;
+  border-radius: 999px;
+  background: var(--color-frambuesa);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: scale 0.35s var(--ease);
+}
+
+.cta-boton:hover {
+  scale: 1.04;
+}
+
+/* ---------- Servicios ---------- */
+
+.seccion-servicios {
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.servicios-lista {
+  list-style: none;
+  margin: 3rem 0 0;
+  padding: 0;
+}
+
+/* Cada fila con su tono: la escala neutra derivada del cacao va oscureciendo
+   hacia abajo, igual que en la referencia. */
+.servicio[data-tono='0'] {
+  background: var(--color-n-6);
+}
+.servicio[data-tono='1'] {
+  background: var(--color-n-5);
+}
+.servicio[data-tono='2'] {
+  background: var(--color-n-4);
+}
+
+.servicio-enlace {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--color-cacao);
+  text-decoration: none;
+}
+
+.servicio-titulo,
+.servicio-numero {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--t-titulo);
+}
+
+/* 0,55 daba 2,99 de contraste sobre el tono mas oscuro de la escala, y el
+   minimo para texto grande es 3,0: fallaba por una centesima, y solo en la
+   tercera fila. Es el problema de atenuar con opacidad sobre fondos que
+   varian. */
+.servicio-numero {
+  opacity: 0.7;
+}
+
+@media (min-width: 900px) {
+  .nosotros-contenido {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  /* Las filas se apilan al scrollear: cada una queda fija bajo la anterior. */
+  .servicio {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+@media (max-width: 899px) {
+  /* En móvil el retrato compite con el texto por un ancho que no alcanza:
+     el velo se vuelve opaco y el retrato pasa a ser secundario. */
+  .nosotros-velo {
+    background: color-mix(in srgb, var(--color-crema) 92%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-boton {
+    transition: none;
+  }
+  .cta-boton:hover {
+    scale: 1;
+  }
+}
+
+/* ---------- Reseñas y cierre ---------- */
+
+.seccion-resenas,
+.seccion-cta {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: 8rem clamp(1.5rem, 5vw, 6rem);
+}
+
+.resenas-puntaje {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--t-titulo);
+  color: var(--color-ambar);
+  margin-right: 0.5rem;
+}
+
+.resenas-lista {
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  width: 100%;
+}
+
+.resena blockquote {
+  margin: 0;
+  padding: 1.75rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.resena-pie {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.pie-sitio {
+  margin-top: 5rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.pie-sitio a {
+  color: inherit;
+}
+
+/* ---------- Botón flotante de WhatsApp ---------- */
+
+.whatsapp {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: #128c4a; /* verde de WhatsApp oscurecido para contraste del icono */
+  color: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+  transition: scale 0.3s var(--ease);
+}
+
+.whatsapp:hover {
+  scale: 1.06;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp {
+    transition: none;
+  }
+  .whatsapp:hover {
+    scale: 1;
+  }
+}
+
+/* ---------- Cursor propio ---------- */
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  margin: -12px 0 0 -20px;
+  color: var(--color-frambuesa);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+[data-cursor='on'] .cursor {
+  opacity: 1;
+}
+
+/* El cursor del sistema se conserva a propósito: ocultarlo deja sin
+   referencia a quien tenga baja visión o dificultades de motricidad. */
+[data-cursor='on'] {
+  cursor: auto;
+}
+
+.cursor-etiqueta {
+  position: absolute;
+  left: 50%;
+  top: 1.75rem;
+  translate: -50% 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-cacao);
+  color: #fff;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 0.25s var(--ease),
+    scale 0.25s var(--ease);
+}
+
+.cursor:not([data-etiqueta='']) .cursor-etiqueta {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---------- Header ---------- */
+
+.cabecera {
+  position: fixed;
+  top: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 50;
+  display: flex;
+  gap: 0.5rem;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.9375rem;
+}
+
+.pildora {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-cacao) 88%, transparent);
+  backdrop-filter: blur(1.2rem);
+  color: var(--color-crema);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    opacity 0.5s var(--ease),
+    scale 0.5s var(--ease),
+    translate 0.5s var(--ease);
+}
+
+/* Colapsar oculta la navegación visualmente sin sacarla del árbol de
+   accesibilidad: sigue enfocable y anunciable. */
+[data-header='colapsado'] .navegacion {
+  opacity: 0;
+  scale: 0.9;
+  translate: 0 -0.5rem;
+  pointer-events: none;
+}
+
+/* Si alguien llega por teclado, vuelve a aparecer. */
+[data-header='colapsado'] .navegacion:focus-within {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* Intercambio de texto en hover: dos copias apiladas que se desplazan. */
+.enlace {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1.3em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace-texto {
+  display: block;
+  transition: translate 0.45s var(--ease);
+}
+
+.enlace-copia {
+  position: absolute;
+  inset: 0;
+  translate: 0 100%;
+}
+
+.enlace:hover .enlace-texto,
+.enlace:focus-visible .enlace-texto {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pildora,
+  .enlace-texto {
+    transition: none;
+  }
+  .enlace:hover .enlace-texto,
+  .enlace:focus-visible .enlace-texto {
+    translate: 0;
+  }
+  .enlace-copia {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .cabecera .navegacion {
+    display: none;
+  }
+}

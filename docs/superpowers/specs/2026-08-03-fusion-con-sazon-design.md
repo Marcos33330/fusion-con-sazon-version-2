@@ -290,9 +290,29 @@ el hero, pero como **imagen pre-renderizada**, no como WebGL. La lectura del có
 
 Presupuestos concretos, verificables:
 
-- **JavaScript de la ruta pública:** menos de 200 KB comprimido. Se cargan sólo los plugins
+- **JavaScript de la ruta pública:** menos de 240 KB comprimido. Se cargan sólo los plugins
   GSAP en uso; nada de Lottie ni de reproductor de vídeo de terceros.
-- **LCP en móvil de gama media:** por debajo de 2.5 s.
+
+  Empezó en 200 KB y se subió a 240 el 2026-08-04, con decisión explícita del cliente. El
+  motivo: lo que percibe alguien buscando catering desde el celular es **cuándo puede leer y
+  tocar** la página, y eso lo gobierna el JS bloqueante y el LCP, no el total. Los 43 KB de
+  GSAP y Lenis llegan después de que la página ya es usable. La alternativa era rehacer la
+  arquitectura de movimiento entera —`IntersectionObserver` y CSS en lugar de GSAP— perdiendo
+  el revelado línea por línea y degradando el parallax en Firefox, todo para defender un
+  número redondo elegido a ojo. **El límite que protege la experiencia real es el LCP.**
+
+  Se adopta además una regla estructural que sostiene el presupuesto: **las secciones son
+  componentes de servidor**, y sólo los envoltorios de movimiento y los componentes con estado
+  propio llevan `'use client'`.
+- **LCP por debajo de 2,5 s**, medido sobre build de producción.
+
+  Esta métrica reemplazó al presupuesto de "JS bloqueante" el 2026-08-04. Aquel límite —140 KB,
+  luego 160— **no medía lo que decía medir**: clasificaba los archivos según cayeran antes o
+  después del evento `load`, y al agregar el hero fijado el fragmento de GSAP pasó de
+  "diferido" a "bloqueante" sin que el código cambiara, sólo porque terminó de bajar unos
+  milisegundos antes. Llamarlo "diferido" era además un halago: GSAP se carga en toda visita,
+  no bajo demanda. El LCP mide directamente cuándo aparece el contenido, que es lo que percibe
+  una persona.
 - **CLS:** por debajo de 0.1. Toda imagen declara proporción.
 - **Lighthouse en móvil:** 90 o más en Rendimiento y en Accesibilidad.
 

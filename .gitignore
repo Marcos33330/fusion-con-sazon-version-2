@@ -10,6 +10,7 @@ node_modules/
 
 # Build
 .next/
+.next-prod/
 out/
 build/
 dist/

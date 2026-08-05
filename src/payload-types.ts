@@ -97,8 +97,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    portadas: Portada;
+  };
+  globalsSelect: {
+    portadas: PortadasSelect<false> | PortadasSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -609,6 +613,42 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Las fotos que se ven en la página de inicio. Elegí las mejores: son lo primero que ve alguien que entra.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "portadas".
+ */
+export interface Portada {
+  id: number;
+  catering?: (number | null) | Media;
+  tortas?: (number | null) | Media;
+  eventos?: (number | null) | Media;
+  /**
+   * La foto de ustedes dos. Es el activo más fuerte de la marca: un catering se contrata por confianza, y sus caras hacen eso mejor que cualquier plato.
+   */
+  nosotrosRetrato?: (number | null) | Media;
+  /**
+   * Paisaje o textura de fondo. Va detrás del retrato y del texto.
+   */
+  nosotrosFondo?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "portadas_select".
+ */
+export interface PortadasSelect<T extends boolean = true> {
+  catering?: T;
+  tortas?: T;
+  eventos?: T;
+  nosotrosRetrato?: T;
+  nosotrosFondo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

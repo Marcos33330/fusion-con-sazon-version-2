@@ -1,21 +1,40 @@
-import Image from 'next/image'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { Hero } from '@/components/sections/Hero'
+import { Tarjetas } from '@/components/sections/Tarjetas'
+import { Servicios } from '@/components/sections/Servicios'
+import { Nosotros } from '@/components/sections/Nosotros'
+import { Resenas } from '@/components/sections/Resenas'
+import { Cta } from '@/components/sections/Cta'
+import { SplitReveal } from '@/components/motion/SplitReveal'
+import { Reveal } from '@/components/motion/Reveal'
+import { foto } from '@/lib/media'
 
 /**
- * Vista previa de las fundaciones con contenido real.
+ * Texto literal del sitio actual. Es la voz de Herminia y Oscar: no se
+ * reescribe ni se adorna.
+ */
+const TEXTO_NOSOTROS = [
+  'Somos una pareja que desde que nos conocimos hemos tenido pasión por la comida y los postres, los sabores que se pueden fusionar y lograr un producto con ese sabor a hogar.',
+  'Desde hace 20 años cada uno se especializó de manera empírica a desarrollar alimentos tanto salados como dulces, comercializándolo solo hacia la familia y amigos.',
+]
+
+/**
+ * Home de Fusión con Sazón.
  *
- * Las secciones definitivas de la Home llegan en la fase 2. Esto existe
- * para ver el sistema de marca —color, tipografia, cambio de tema, scroll—
- * aplicado sobre las fotos y los textos verdaderos del negocio.
+ * Es una puerta de entrada: lleva a las rutas internas en vez de mostrar
+ * un muestrario. Componente de servidor; sólo los envoltorios de movimiento
+ * son cliente.
  */
 export default async function Home() {
   const payload = await getPayload({ config })
 
-  // Se excluyen logos e iconos de interfaz: solo fotografia.
-  const { docs: fotos } = await payload.find({
+  const portadas = await payload.findGlobal({ slug: 'portadas', depth: 1 })
+
+  // Reserva mientras nadie haya elegido las portadas desde el panel.
+  const { docs: reserva } = await payload.find({
     collection: 'media',
-    limit: 12,
+    limit: 4,
     depth: 0,
     where: {
       and: [
@@ -27,67 +46,39 @@ export default async function Home() {
     sort: '-createdAt',
   })
 
-  const { docs: paginas } = await payload.find({
-    collection: 'paginas',
-    where: { slug: { equals: 'nosotros' } },
-    limit: 1,
+  const elegida = (campo: unknown, i: number) => foto(campo) ?? foto(reserva[i])
+
+  const { docs: resenas } = await payload.find({
+    collection: 'resenas',
+    where: { destacada: { equals: true } },
+    limit: 6,
+    sort: 'orden',
+    depth: 0,
   })
-  const nosotros = paginas[0]
 
   return (
     <main id="contenido" tabIndex={-1}>
-      <section data-theme="dark" className="seccion hero">
-        <h1>
-          Fusión con <em className="acento">Sazón</em>
-        </h1>
-        <p className="entrada grande">
-          Cada plato es una experiencia y cada evento un motivo para celebrar.
-        </p>
-        <p className="pie">Montevideo · La Unión</p>
-      </section>
+      <Hero foto={elegida(portadas.catering, 0)} />
 
-      <section data-theme="light" className="seccion">
-        <h2>Nuestra cocina</h2>
-        <p className="entrada">
-          {fotos.length} de las {261} fotos migradas del sitio actual, servidas desde
-          UploadThing en tres tamaños.
-        </p>
-        <div className="grilla">
-          {fotos.map((f) => (
-            <figure key={f.id} className="tarjeta">
-              <Image
-                src={f.url ?? ''}
-                alt={f.alt ?? ''}
-                width={f.width ?? 768}
-                height={f.height ?? 768}
-                sizes="(max-width: 768px) 50vw, 25vw"
-              />
-            </figure>
-          ))}
-        </div>
-      </section>
+      <Tarjetas
+        portadas={{
+          catering: elegida(portadas.catering, 1),
+          tortas: elegida(portadas.tortas, 2),
+          eventos: elegida(portadas.eventos, 3),
+        }}
+      />
 
-      <section data-theme="dark" className="seccion">
-        <h2>{nosotros?.titulo ?? 'Quiénes somos'}</h2>
-        <p className="entrada">
-          Somos una pareja que comparte la misma pasión: cocinar, crear y celebrar con sabor.
-          Por más de 20 años perfeccionamos nuestras recetas, siempre con ese toque casero
-          que se siente en cada bocado.
-        </p>
-        <p className="entrada">
-          Llegamos a Uruguay hace 7 años y supimos que este era nuestro propósito: llevar el
-          verdadero sabor de casa a cada celebración.
-        </p>
-      </section>
+      <Servicios />
 
-      <section data-theme="light" className="seccion">
-        <h2>
-          Cada celebración tiene <em className="acento">sabor a hogar</em>
-        </h2>
-        <p className="entrada">
-          Catering · Tortas y postres · Eventos
-        </p>
-      </section>
+      <Nosotros
+        texto={TEXTO_NOSOTROS}
+        retrato={elegida(portadas.nosotrosRetrato, 0)}
+        fondo={elegida(portadas.nosotrosFondo, 1)}
+      />
+
+      <Resenas items={resenas} />
+
+      <Cta />
     </main>
   )
 }

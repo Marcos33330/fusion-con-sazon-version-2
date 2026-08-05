@@ -3,10 +3,33 @@ import AxeBuilder from '@axe-core/playwright'
 
 test('la home no tiene violaciones de accesibilidad detectables', async ({ page }) => {
   await page.goto('/')
+
+  // Analizar a mitad de una animacion da falsos positivos de contraste: un
+  // texto en opacidad 0,4 sobre su fondo no cumple, aunque su estado final
+  // si. Se espera a que no quede ningun reveal en curso.
+  await page.evaluate(() =>
+    document.querySelectorAll('[data-reveal]').forEach((e) => e.scrollIntoView()),
+  )
+  await expect
+    .poll(() => page.locator('[data-reveal="pendiente"]').count(), { timeout: 15_000 })
+    .toBe(0)
+
+  // NO se vuelve al tope antes de escanear. El hero esta fijado sin
+  // espaciado, asi que arriba de todo queda superpuesto sobre las secciones
+  // siguientes —ese es el efecto buscado—, y axe entonces calcula el
+  // contraste de esas secciones contra el hero en lugar de contra su propio
+  // fondo. Escanear con la pagina abajo mide cada seccion donde el usuario
+  // realmente la ve.
+
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
 
-  // Se listan los ids para que el fallo diga QUE se rompio, no solo cuantas.
-  expect(violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([])
+  // Se lista el selector y el detalle de cada nodo para que el fallo diga
+  // QUE elemento se rompio, no solo cuantos. Sin esto hay que salir a
+  // buscarlo a mano.
+  const detalle = violations.flatMap((v) =>
+    v.nodes.map((n) => `${v.id} → ${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''}`),
+  )
+  expect(detalle).toEqual([])
 })
 
 test('el contenido se lee con JavaScript desactivado', async ({ browser }) => {

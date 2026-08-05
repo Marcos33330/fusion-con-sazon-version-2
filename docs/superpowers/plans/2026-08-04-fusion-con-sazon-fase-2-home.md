@@ -18,7 +18,8 @@ Valores exactos del spec. Aplican a **todas** las tareas.
 - **Un solo easing en todo el sitio:** `cubic-bezier(.16, 1, .3, 1)`, registrado en GSAP como `EASE_MARCA`. No se introduce ningún otro.
 - **Tipografía:** Fraunces (display) y Nunito Sans (cuerpo), ya cargadas por `@/lib/fonts`.
 - **`prefers-reduced-motion: reduce`** desactiva Lenis, salta la entrada, colapsa las timelines a su estado final y elimina el parallax. Se consulta **siempre** con `useReducedMotion()`; ningún módulo llama a `matchMedia` por su cuenta.
-- **Presupuesto de JS:** menos de **140 KB comprimidos bloqueantes** y menos de **200 KB totales**. Medido con `PROD=1`. Si una animación no entra, no entra.
+- **Presupuesto de JS:** menos de **160 KB comprimidos bloqueantes** y menos de **200 KB totales**. Medido con `PROD=1`. El total no se mueve. Si una animación no entra, no entra.
+- **Las secciones son componentes de servidor.** Sólo los envoltorios de `/motion` y los componentes de `/ui` con estado propio llevan `'use client'`. Es la regla que sostiene el presupuesto.
 - **CLS por debajo de 0.1.** Toda imagen declara proporción.
 - **`SplitText` y `Flip` se cargan bajo demanda** con `cargarSplitText()` y `cargarFlip()`. Subirlos a un import estático del módulo base rompe una prueba a propósito.
 - **Sin formularios.** El único contacto es el botón flotante de WhatsApp al +598 91 842 491, sin texto precargado.
@@ -2398,7 +2399,7 @@ Esperado: todo verde. Corregir lo que falle antes de seguir.
 PROD=1 npx playwright test tests/e2e/presupuesto.spec.ts tests/e2e/a11y.spec.ts --project=desktop
 ```
 
-Esperado: JS bloqueante por debajo de 140 KB, total por debajo de 200 KB, CLS por debajo de 0.1, axe sin violaciones.
+Esperado: JS bloqueante por debajo de 160 KB, total por debajo de 200 KB, CLS por debajo de 0.1, axe sin violaciones.
 
 - [ ] **Step 3: Si el presupuesto se pasa, recortar en este orden**
 
@@ -2428,7 +2429,7 @@ git commit -m "test: barrera de accesibilidad y presupuesto de la fase 2"
 
 ## Criterio de cierre
 
-**Fase 2 terminada cuando:** la Home muestra las seis secciones con su movimiento, el header colapsa, las tarjetas llevan a las tres rutas, todo se lee sin JavaScript, axe no reporta violaciones, y el JS bloqueante sigue por debajo de 140 KB comprimidos.
+**Fase 2 terminada cuando:** la Home muestra las seis secciones con su movimiento, el header colapsa, las tarjetas llevan a las tres rutas, todo se lee sin JavaScript, axe no reporta violaciones, y el JS bloqueante sigue por debajo de 160 KB comprimidos.
 
 ## Fuera de este plan
 
