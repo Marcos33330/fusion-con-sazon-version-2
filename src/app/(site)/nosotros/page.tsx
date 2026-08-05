@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -9,7 +10,10 @@ import { Parallax } from '@/components/motion/Parallax'
 import { RichTexto } from '@/lib/lexical'
 import { foto } from '@/lib/media'
 
-async function traerPagina() {
+// cache() memoiza por request: generateMetadata y el componente de pagina
+// piden la misma pagina, y sin esto seria un viaje de mas a la base en cada
+// carga.
+const traerPagina = cache(async () => {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'paginas',
@@ -18,7 +22,7 @@ async function traerPagina() {
     depth: 0,
   })
   return docs[0]
-}
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const pagina = await traerPagina()
