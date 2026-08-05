@@ -152,3 +152,39 @@
     scale: 1;
   }
 }
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.filtro {
+  padding: 0.6rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+/* El estado activo no se marca solo con color: quien no distingue tonos
+   necesita otra senal, y aria-pressed ya la da a los lectores. El borde
+   solido la hace visible tambien a la vista. */
+.filtro[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filtro {
+    transition: none;
+  }
+}

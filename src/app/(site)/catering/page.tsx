@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
+import { CartaFiltrable } from '@/components/ui/CartaFiltrable'
 import { EncabezadoRuta } from '@/components/ui/EncabezadoRuta'
 import { SinContenido } from '@/components/ui/SinContenido'
 import { TarjetaCarta } from '@/components/ui/TarjetaCarta'
@@ -36,11 +37,13 @@ export default async function CateringPage() {
         {items.length === 0 ? (
           <SinContenido mensaje="Todavía no hay platos publicados. Escribinos por WhatsApp y te contamos qué estamos cocinando." />
         ) : (
-          <div className="carta-lista">
-            {items.map((item, i) => (
-              <TarjetaCarta key={item.slug} item={item} indice={i} />
-            ))}
-          </div>
+          <CartaFiltrable>
+            <div className="carta-lista">
+              {items.map((item, i) => (
+                <TarjetaCarta key={item.slug} item={item} indice={i} />
+              ))}
+            </div>
+          </CartaFiltrable>
         )}
       </section>
     </main>
