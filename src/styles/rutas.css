@@ -1,0 +1,71 @@
+/* Estilos de las rutas internas. La Home vive en home.css. */
+
+.encabezado-ruta {
+  min-height: 60svh;
+  display: grid;
+  align-content: end;
+  gap: 1.5rem;
+  padding: 12rem clamp(1.5rem, 5vw, 6rem) 5rem;
+}
+
+.encabezado-titulo {
+  margin: 0;
+}
+
+.sin-contenido {
+  grid-column: 1 / -1;
+  padding: 4rem 0;
+  max-width: 40ch;
+  color: color-mix(in srgb, var(--fg) 60%, transparent);
+}
+
+/* Prosa del panel: el editor no controla el ancho de linea, asi que lo
+   fija el sitio. Mas de 70 caracteres por linea cansa la lectura. */
+.prosa {
+  max-width: 62ch;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.prosa p {
+  margin: 0;
+  color: color-mix(in srgb, var(--fg) 80%, transparent);
+}
+
+.prosa h2,
+.prosa h3,
+.prosa h4 {
+  margin: 1.5rem 0 0;
+}
+
+.prosa a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ruta-historia {
+  display: grid;
+  gap: 3rem;
+  padding: 6rem clamp(1.5rem, 5vw, 6rem);
+  align-items: start;
+}
+
+.historia-retrato {
+  border-radius: 0.75rem;
+  aspect-ratio: 4 / 5;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.historia-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  .ruta-historia {
+    grid-template-columns: 2fr 3fr;
+    gap: 4rem;
+  }
+}
