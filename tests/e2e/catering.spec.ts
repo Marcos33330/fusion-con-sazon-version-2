@@ -32,6 +32,11 @@ test('cada tarjeta declara su cocina', async ({ page }) => {
     .locator('[data-item]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-cocina')))
 
+  // Sin esta guarda la prueba pasa sin ejecutar una sola asercion cuando no
+  // se renderiza ninguna tarjeta: el bucle no entra y el fallo real —que no
+  // hay carta— se lee como verde.
+  expect(cocinas.length).toBeGreaterThan(0)
+
   for (const c of cocinas) {
     expect(['venezolana', 'uruguaya', 'internacional']).toContain(c)
   }
