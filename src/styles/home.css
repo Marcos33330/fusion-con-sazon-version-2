@@ -447,6 +447,54 @@
   }
 }
 
+/* ---------- Cursor propio ---------- */
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  margin: -12px 0 0 -20px;
+  color: var(--color-frambuesa);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+[data-cursor='on'] .cursor {
+  opacity: 1;
+}
+
+/* El cursor del sistema se conserva a propósito: ocultarlo deja sin
+   referencia a quien tenga baja visión o dificultades de motricidad. */
+[data-cursor='on'] {
+  cursor: auto;
+}
+
+.cursor-etiqueta {
+  position: absolute;
+  left: 50%;
+  top: 1.75rem;
+  translate: -50% 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-cacao);
+  color: #fff;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 0.25s var(--ease),
+    scale 0.25s var(--ease);
+}
+
+.cursor:not([data-etiqueta='']) .cursor-etiqueta {
+  opacity: 1;
+  scale: 1;
+}
+
 /* ---------- Header ---------- */
 
 .cabecera {
