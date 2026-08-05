@@ -12,6 +12,7 @@ const BASE = `http://localhost:${PORT}`
 export default defineConfig({
   testDir: './tests/e2e',
   globalSetup: './tests/global-setup.ts',
+  globalTeardown: './tests/global-teardown.ts',
   use: { baseURL: BASE },
   webServer: {
     command: PROD ? `npm run build && npm start -- -p ${PORT}` : 'npm run dev',

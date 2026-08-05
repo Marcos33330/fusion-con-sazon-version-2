@@ -18,7 +18,9 @@
     "test:unit": "vitest run",
     "test": "npm run test:unit && npm run test:e2e",
     "migrate:wp": "node --env-file=.env --import tsx src/scripts/migrate-wordpress.ts",
-    "verificar:almacenamiento": "node --env-file=.env --import tsx src/scripts/verificar-uploadthing.ts"
+    "verificar:almacenamiento": "node --env-file=.env --import tsx src/scripts/verificar-uploadthing.ts",
+    "fixtures:sembrar": "node --env-file=.env --import tsx src/scripts/fixtures-e2e.ts sembrar",
+    "fixtures:limpiar": "node --env-file=.env --import tsx src/scripts/fixtures-e2e.ts limpiar"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.87.0",
