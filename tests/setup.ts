@@ -1,3 +1,13 @@
+import { expect, afterEach } from 'vitest'
+import { cleanup } from '@testing-library/react'
+import * as matchers from '@testing-library/jest-dom/matchers'
+
+expect.extend(matchers)
+
+afterEach(() => {
+  cleanup()
+})
+
 // jsdom no implementa window.matchMedia, y ScrollTrigger lo necesita al
 // registrarse. Se define un stub inerte; las pruebas que dependen del valor
 // lo sustituyen por su propio mock.
