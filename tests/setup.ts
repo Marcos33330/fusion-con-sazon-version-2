@@ -1,9 +1,16 @@
-import { expect, afterEach } from 'vitest'
+import { afterEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
-import * as matchers from '@testing-library/jest-dom/matchers'
 
-expect.extend(matchers)
+// Registra los matchers de jest-dom Y aumenta los tipos de vitest de una
+// sola vez. La alternativa —expect.extend con los matchers sueltos— deja a
+// TypeScript sin conocerlos, y obliga a declarar un array "types" en el
+// tsconfig que apaga la inclusion automatica de todos los @types del
+// proyecto para arreglar una sola prueba.
+import '@testing-library/jest-dom/vitest'
 
+// Desmonta lo que haya renderizado la prueba anterior. Sin esto, dos
+// pruebas que rendericen el mismo texto se pisan: la segunda encuentra dos
+// coincidencias y falla por una razon que no tiene que ver con lo que mide.
 afterEach(() => {
   cleanup()
 })
