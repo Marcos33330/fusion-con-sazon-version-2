@@ -632,7 +632,7 @@ git commit -m "feat: conversor de richText a JSX sin JavaScript de cliente"
 - Produces:
   - `<EncabezadoRuta titulo={string} entrada?={string} acento?={string} />` — renderiza `<section data-seccion="encabezado" data-theme="dark">` con un `h1`. El `acento` es la palabra final en itálica con degradado.
   - `<SinContenido mensaje={string} />` — renderiza `<p data-vacio>{mensaje}</p>`.
-  - `tests/e2e/ayudas.ts` exporta `RUTAS: string[]` con las seis rutas públicas y `centrar(page, seccion)`.
+  - `tests/e2e/ayudas.ts` exporta `RUTAS` con las seis rutas públicas. No exporta un helper de scroll: `theme.spec.ts` ya tiene el suyo y nada de esta fase lo necesita.
 
 - [ ] **Step 1: Escribir la prueba que falla**
 
@@ -2486,6 +2486,7 @@ Crear `src/app/(site)/catering/[slug]/page.tsx`:
 ```tsx
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -2493,7 +2494,12 @@ import { FichaProducto } from '@/components/sections/FichaProducto'
 import { desdePlato } from '@/lib/carta'
 import { foto, type FotoTarjeta } from '@/lib/media'
 
-async function traerPlato(slug: string) {
+/**
+ * cache() de React memoiza por peticion: generateMetadata y el componente
+ * piden el mismo plato, y sin esto serian dos viajes a la base por render.
+ * No es unstable_cache de Next: no queremos que sobreviva a la peticion.
+ */
+const traerPlato = cache(async (slug: string) => {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'platos',
@@ -2502,7 +2508,7 @@ async function traerPlato(slug: string) {
     depth: 1,
   })
   return docs[0]
-}
+})
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config })
@@ -2553,6 +2559,7 @@ Crear `src/app/(site)/tortas-y-postres/[slug]/page.tsx`. Es la misma forma sobre
 ```tsx
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -2560,7 +2567,8 @@ import { FichaProducto } from '@/components/sections/FichaProducto'
 import { desdeTorta } from '@/lib/carta'
 import { foto, type FotoTarjeta } from '@/lib/media'
 
-async function traerTorta(slug: string) {
+/** Memoizada por peticion, igual que en la ficha de plato. */
+const traerTorta = cache(async (slug: string) => {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'tortas',
@@ -2569,7 +2577,7 @@ async function traerTorta(slug: string) {
     depth: 1,
   })
   return docs[0]
-}
+})
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config })
@@ -2984,6 +2992,7 @@ Crear `src/app/(site)/contacto/page.tsx`:
 
 ```tsx
 import type { Metadata } from 'next'
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -2994,7 +3003,12 @@ import { RichTexto } from '@/lib/lexical'
 const WHATSAPP = 'https://wa.me/59891842491'
 const MAPA_CONSULTA = 'La Unión, Montevideo, Uruguay'
 
-async function traerPagina() {
+/**
+ * cache() de React memoiza por peticion: generateMetadata y el componente
+ * piden la misma pagina, y sin esto serian dos viajes a la base por render.
+ * No es unstable_cache de Next: no queremos que sobreviva a la peticion.
+ */
+const traerPagina = cache(async () => {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'paginas',
@@ -3003,7 +3017,7 @@ async function traerPagina() {
     depth: 0,
   })
   return docs[0]
-}
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const pagina = await traerPagina()
