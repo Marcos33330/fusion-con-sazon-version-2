@@ -69,3 +69,86 @@
     gap: 4rem;
   }
 }
+
+.ruta-carta {
+  padding: 5rem clamp(1.5rem, 5vw, 6rem) 8rem;
+}
+
+.carta-lista {
+  display: grid;
+  gap: 2rem;
+}
+
+.carta-item {
+  margin: 0;
+}
+
+/* El atributo hidden lo pone el filtro. Sin esto, el display:grid de la
+   tarjeta le gana a la hoja del navegador y el elemento sigue visible. */
+.carta-item[hidden] {
+  display: none;
+}
+
+.carta-enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.carta-foto {
+  overflow: hidden;
+  border-radius: 0.5rem;
+  aspect-ratio: 3 / 4;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.carta-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.8s var(--ease);
+}
+
+.carta-enlace:hover .carta-foto img,
+.carta-enlace:focus-visible .carta-foto img {
+  scale: 1.04;
+}
+
+.carta-info {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.carta-titulo {
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+}
+
+.carta-descripcion {
+  margin: 0;
+  max-width: 40ch;
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+}
+
+.carta-vacia {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 700px) {
+  .carta-lista {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta-foto img {
+    transition: none;
+  }
+  .carta-enlace:hover .carta-foto img,
+  .carta-enlace:focus-visible .carta-foto img {
+    scale: 1;
+  }
+}
