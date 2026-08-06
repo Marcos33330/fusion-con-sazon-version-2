@@ -82,6 +82,24 @@ test('la ficha de una torta NO muestra cocina', async ({ page, request }) => {
   await expect(page.locator('[data-ficha-cocina]')).toHaveCount(0)
 })
 
+test('la ficha de un plato con galeria la muestra', async ({ page, request }) => {
+  // Ningun caso de CASOS filtra por galeria: se busca a mano el unico
+  // fixture que la fixture-e2e siembra con ella, en vez de asumir un slug.
+  const res = await request.get('/api/platos?limit=50&depth=0')
+  const { docs } = (await res.json()) as { docs: { slug: string; galeria?: unknown[] }[] }
+  const conGaleria = docs.find((d) => Array.isArray(d.galeria) && d.galeria.length > 0)
+  if (!conGaleria?.galeria) throw new Error('no hay ningun plato con galeria en los fixtures')
+
+  await page.goto(`/catering/${conGaleria.slug}`)
+
+  await expect(page.locator('.ficha-galeria-lista')).toBeVisible()
+  const imagenes = page.locator('.ficha-galeria-lista img')
+  await expect(imagenes).toHaveCount(conGaleria.galeria.length)
+  for (const img of await imagenes.all()) {
+    await expect(img).toHaveAttribute('loading', 'lazy')
+  }
+})
+
 test('la ficha se lee con JavaScript desactivado', async ({ browser, request }) => {
   const res = await request.get('/api/platos?limit=1&depth=0')
   const { docs } = await res.json()

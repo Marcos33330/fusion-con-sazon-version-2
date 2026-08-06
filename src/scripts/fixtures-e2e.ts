@@ -96,10 +96,19 @@ export async function sembrar(): Promise<void> {
     )
   }
 
-  for (const p of PLATOS) {
+  for (const [i, p] of PLATOS.entries()) {
     await payload.create({
       collection: 'platos',
-      data: { ...p, foto, descripcion: AVISO, destacado: false },
+      data: {
+        ...p,
+        foto,
+        descripcion: AVISO,
+        destacado: false,
+        // Solo el primero lleva galeria: asi la ficha ejercita tanto el
+        // camino con galeria como el camino sin ella, en vez de que los
+        // cuatro platos prueben lo mismo.
+        ...(i === 0 ? { galeria: [foto, foto] } : {}),
+      },
     })
   }
 

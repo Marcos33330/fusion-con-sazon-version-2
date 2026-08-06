@@ -61,7 +61,7 @@ export function FichaProducto({
         ) : null}
 
         {item.descripcion ? (
-          <Reveal className="ficha-texto">
+          <Reveal>
             <p data-ficha-descripcion className="entrada grande">
               {item.descripcion}
             </p>
