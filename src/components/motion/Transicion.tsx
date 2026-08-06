@@ -51,7 +51,12 @@ export function Transicion() {
     root.dataset.transicion = 'corriendo'
 
     let cancelado = false
+    // El tween vive en el ticker de GSAP, independiente del ciclo de React:
+    // si no se guarda una referencia aca, la limpieza del efecto no tiene
+    // como pararlo y queda animando un nodo ya desmontado.
+    let limpiar: (() => void) | undefined
     const terminar = () => {
+      limpiar?.()
       setVisible(false)
       root.dataset.transicion = 'lista'
     }
@@ -67,7 +72,7 @@ export function Transicion() {
       const el = ref.current
       if (!el) return
 
-      gsap.fromTo(
+      const tw = gsap.fromTo(
         el,
         { scaleY: 1 },
         {
@@ -81,6 +86,8 @@ export function Transicion() {
           },
         },
       )
+
+      limpiar = () => tw.kill()
     })()
 
     return () => {
