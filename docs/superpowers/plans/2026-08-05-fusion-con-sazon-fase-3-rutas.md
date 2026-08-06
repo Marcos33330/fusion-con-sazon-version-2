@@ -17,7 +17,7 @@ Valores exactos del spec y del traspaso. Aplican a **todas** las tareas.
 - **Color de marca:** `--color-cacao: #33180A` · `--color-frambuesa: #E80541` · `--color-ambar: #F8A010` · `--color-crema: #FDF8F2`. Frambuesa y ámbar son acento y **nunca** ocupan fondo de sección.
 - **Un solo easing en todo el sitio:** `cubic-bezier(.16, 1, .3, 1)`, en GSAP como `EASE_MARCA`. No se introduce ningún otro.
 - **Tipografía:** Fraunces (display) y Nunito Sans (cuerpo), ya cargadas por `@/lib/fonts`.
-- **`prefers-reduced-motion: reduce`** desactiva Lenis, salta la entrada del lazo, salta la transición entre páginas, colapsa las timelines a su estado final y elimina el parallax. Se consulta **siempre** con `useReducedMotion()`; ningún módulo llama a `matchMedia` para esto.
+- **`prefers-reduced-motion: reduce`** desactiva Lenis, salta la transición entre páginas, colapsa las timelines a su estado final y elimina el parallax. Se consulta **siempre** con `useReducedMotion()`; ningún módulo llama a `matchMedia` para esto.
 - **Presupuesto:** JS total menos de **240 KB comprimidos** · LCP menos de **2500 ms** · CLS menos de **0,1**. Se mide con `PROD=1`. Si una animación no entra, no entra.
 - **Las secciones y las páginas son componentes de servidor.** Sólo los envoltorios de `/motion` y los componentes de `/ui` con estado propio llevan `'use client'`. Es la regla que sostiene el presupuesto.
 - **`SplitText` y `Flip` se cargan bajo demanda** con `cargarSplitText()` y `cargarFlip()`. Subirlos a un import estático de `@/lib/gsap` rompe una prueba a propósito.
@@ -57,7 +57,7 @@ Consecuencias para este plan, todas resueltas en la tarea 1:
 | `src/components/ui/TarjetaCarta.tsx` | Tarjeta de un ítem de carta, con foto, título y chip de cocina |
 | `src/components/ui/CartaFiltrable.tsx` | Filtros por cocina animados con `Flip` — cliente |
 | `src/components/motion/GaleriaPista.tsx` | Pista horizontal de escritorio con contador de índice — cliente |
-| `src/components/motion/LoopDraw.tsx` | Entrada con el trazo del lazo, una vez por sesión — cliente |
+| ~~`src/components/motion/LoopDraw.tsx`~~ | ~~Entrada con el trazo del lazo~~ — **cancelada el 2026-08-06**, ver tarea 12 |
 | `src/components/motion/Transicion.tsx` | Overlay de transición entre páginas — cliente |
 | `src/app/(site)/template.tsx` | Monta la transición en cada navegación del grupo `(site)` |
 | `src/app/(site)/nosotros/page.tsx` | Ruta `/nosotros` |
@@ -1215,6 +1215,11 @@ test('cada tarjeta declara su cocina', async ({ page }) => {
   const cocinas = await page
     .locator('[data-item]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-cocina')))
+
+  // Sin esta guarda la prueba pasa sin ejecutar una sola asercion cuando no
+  // se renderiza ninguna tarjeta: el bucle no entra y el fallo real —que no
+  // hay carta— se lee como verde.
+  expect(cocinas.length).toBeGreaterThan(0)
 
   for (const c of cocinas) {
     expect(['venezolana', 'uruguaya', 'internacional']).toContain(c)
@@ -3460,290 +3465,34 @@ git commit -m "feat: transicion entre paginas con cortina propia"
 
 ---
 
-### Task 12: Entrada con el trazo del lazo
+### Task 12: Entrada con el trazo del lazo — CANCELADA
 
-**Files:**
-- Create: `src/components/motion/LoopDraw.tsx`
-- Modify: `src/app/(site)/layout.tsx`, `src/styles/rutas.css`
-- Test: `tests/e2e/entrada.spec.ts`
+**Estado:** cortada del alcance por decisión explícita del cliente el 2026-08-06,
+con la fase 3 en la tarea 11 y las seis rutas ya construidas.
 
-**Interfaces:**
-- Consumes: `useReducedMotion()`, `@/lib/gsap`
-- Produces: `<LoopDraw />` — cliente. Marca `document.documentElement` con `data-entrada="corriendo" | "lista"`. Usa `sessionStorage` con la clave `fcs-entrada`.
+Iba a dibujar el lazo infinito del logotipo como trazo SVG una vez por sesión, en
+menos de 800 ms, sobre un velo en cacao. Lo pedía el §4 del spec.
 
-El logotipo es un lazo infinito que une lo salado y lo dulce. En la primera visita de la sesión se dibuja una vez como trazo SVG, **en menos de 800 ms**, y no se repite.
+**Qué implica, para no tener que deducirlo de nuevo más adelante:**
 
-- [ ] **Step 1: Escribir la prueba que falla**
+- **La primera carga de la sesión queda sin animación de llegada.** La cortina de
+  la tarea 11 sigue sin correr ahí, y sigue siendo lo correcto: taparía el hero
+  justo cuando se mide el LCP. Lo que cambia es el motivo escrito, no el
+  comportamiento. El comentario de `Transicion.tsx` que dice que la entrada del
+  lazo se ocupa de ese momento hay que corregirlo.
+- **La tarea 13 no debe esperar a `data-entrada`.** La barrera de accesibilidad
+  tenía una línea que aguardaba `data-entrada="lista"` antes de escanear con axe.
+  Sin `LoopDraw` ese atributo no existe nunca y la prueba colgaría hasta agotar el
+  timeout. Ya está quitada de la tarea 13.
+- **El presupuesto se alivia.** Era un componente cliente más, con su SVG y su
+  timeline de GSAP, en un sitio que cerró la tarea 10 con 224,1 KB de 240.
+- **Se puede revivir sin arqueología:** el diseño completo —la lemniscata, el
+  `getTotalLength()` con `strokeDasharray`, la clave de `sessionStorage`, la red
+  de seguridad por si GSAP nunca carga— está en el historial de este archivo, en
+  el commit anterior a esta cancelación.
 
-Crear `tests/e2e/entrada.spec.ts`:
-
-```ts
-import { test, expect } from '@playwright/test'
-
-test('la entrada corre en la primera visita y termina', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-entrada', 'lista', { timeout: 5000 })
-})
-
-test('la entrada dura menos de 800 ms', async ({ page }) => {
-  await page.goto('/')
-
-  const duracion = await page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        const inicio = performance.now()
-        const root = document.documentElement
-        if (root.dataset.entrada === 'lista') return resolve(0)
-
-        const obs = new MutationObserver(() => {
-          if (root.dataset.entrada === 'lista') {
-            obs.disconnect()
-            resolve(performance.now() - inicio)
-          }
-        })
-        obs.observe(root, { attributes: true, attributeFilter: ['data-entrada'] })
-        setTimeout(() => {
-          obs.disconnect()
-          resolve(9999)
-        }, 5000)
-      }),
-  )
-
-  expect(duracion, 'la entrada tarda mas de 800 ms').toBeLessThan(800)
-})
-
-test('no se repite en la misma sesion', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-entrada', 'lista')
-
-  expect(await page.evaluate(() => sessionStorage.getItem('fcs-entrada'))).toBe('vista')
-
-  await page.goto('/catering')
-  // Ya vista: nunca llega a montar el velo.
-  expect(await page.locator('[data-entrada-velo]').count()).toBe(0)
-})
-
-test('el velo no roba el foco ni se anuncia', async ({ page }) => {
-  await page.goto('/')
-  const velo = page.locator('[data-entrada-velo]')
-  if ((await velo.count()) > 0) {
-    await expect(velo).toHaveAttribute('aria-hidden', 'true')
-  }
-})
-
-test('el contenido esta ahi aunque la entrada este corriendo', async ({ page }) => {
-  await page.goto('/')
-  // La entrada es un velo encima, no una pantalla de carga: el HTML del
-  // servidor ya llego y el h1 existe desde el primer byte.
-  await expect(page.locator('h1')).toContainText('Fusión con')
-})
-
-test.describe('con reduced-motion', () => {
-  test('la entrada se salta entera', async ({ browser }) => {
-    const ctx = await browser.newContext({ reducedMotion: 'reduce' })
-    const page = await ctx.newPage()
-    await page.goto('/')
-
-    const reducido = await page.evaluate(
-      () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    )
-    expect(reducido, 'la emulacion de reduced-motion no llego').toBe(true)
-
-    await expect(page.locator('html')).toHaveAttribute('data-entrada', 'lista')
-    expect(await page.locator('[data-entrada-velo]').count()).toBe(0)
-    await ctx.close()
-  })
-})
-```
-
-- [ ] **Step 2: Ejecutar y verificar que falla**
-
-```bash
-npx playwright test tests/e2e/entrada.spec.ts --project=desktop
-```
-
-Esperado: FALLA — `data-entrada` no existe.
-
-- [ ] **Step 3: Implementar LoopDraw**
-
-Crear `src/components/motion/LoopDraw.tsx`:
-
-```tsx
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
-
-import { useReducedMotion } from '@/lib/motion/useReducedMotion'
-
-const CLAVE = 'fcs-entrada'
-
-/** Lemniscata: el lazo infinito del logotipo, que une lo salado y lo dulce. */
-const LAZO =
-  'M100,50 C100,10 190,10 190,50 C190,90 100,90 100,50 C100,10 10,10 10,50 C10,90 100,90 100,50 Z'
-
-/**
- * Entrada del sitio: el lazo se dibuja una vez, en menos de 800 ms.
- *
- * Es un velo ENCIMA del contenido, no una pantalla de carga: el HTML del
- * servidor ya llego y el titular existe desde el primer byte. Si el
- * JavaScript nunca cargara, no pasaria absolutamente nada.
- *
- * Una vez por sesion, con sessionStorage: repetirla en cada navegacion la
- * convertiria de gesto en peaje.
- *
- * El velo se monta solo despues del primer render del cliente, asi que no
- * participa del HTML del servidor y no puede retrasar el LCP.
- */
-export function LoopDraw() {
-  const ref = useRef<SVGPathElement>(null)
-  const reducido = useReducedMotion()
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const root = document.documentElement
-
-    const terminar = () => {
-      setVisible(false)
-      root.dataset.entrada = 'lista'
-      try {
-        sessionStorage.setItem(CLAVE, 'vista')
-      } catch {
-        // Modo privado o almacenamiento bloqueado: se repite la entrada,
-        // que es molesto pero inocuo. No es motivo para tumbar la pagina.
-      }
-    }
-
-    let yaVista = false
-    try {
-      yaVista = sessionStorage.getItem(CLAVE) === 'vista'
-    } catch {
-      yaVista = false
-    }
-
-    if (reducido || yaVista) {
-      root.dataset.entrada = 'lista'
-      return
-    }
-
-    setVisible(true)
-    root.dataset.entrada = 'corriendo'
-
-    let cancelado = false
-    // Red de seguridad: si GSAP no llega, el velo se va igual.
-    const seguro = window.setTimeout(terminar, 1200)
-
-    void (async () => {
-      const { registerGsap, gsap, EASE_MARCA } = await import('@/lib/gsap')
-      if (cancelado) return
-      registerGsap()
-
-      const path = ref.current
-      if (!path) return
-
-      const largo = path.getTotalLength()
-
-      // 700 ms de trazo mas 150 de desvanecido: el presupuesto del spec
-      // es 800 ms y los dos tramos se solapan.
-      const tl = gsap.timeline({
-        onComplete: () => {
-          window.clearTimeout(seguro)
-          terminar()
-        },
-      })
-
-      tl.fromTo(
-        path,
-        { strokeDasharray: largo, strokeDashoffset: largo },
-        { strokeDashoffset: 0, duration: 0.55, ease: EASE_MARCA },
-      ).to('[data-entrada-velo]', { opacity: 0, duration: 0.2, ease: EASE_MARCA }, '-=0.05')
-    })()
-
-    return () => {
-      cancelado = true
-      window.clearTimeout(seguro)
-    }
-  }, [reducido])
-
-  if (!visible) return null
-
-  return (
-    <div data-entrada-velo aria-hidden="true" className="entrada-velo">
-      <svg viewBox="0 0 200 100" className="entrada-lazo" focusable="false">
-        <path
-          ref={ref}
-          d={LAZO}
-          fill="none"
-          stroke="var(--color-crema)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </svg>
-    </div>
-  )
-}
-```
-
-- [ ] **Step 4: Montarla en el layout**
-
-En `src/app/(site)/layout.tsx`, importar `LoopDraw` y renderizarla **después** de `<Cursor />`. Va en el layout y no en el template: es una vez por sesión, no por navegación.
-
-```tsx
-        <Cursor />
-        <LoopDraw />
-```
-
-- [ ] **Step 5: Estilos del velo**
-
-Añadir a `src/styles/rutas.css`:
-
-```css
-/* z-index 95: encima de la cortina de transicion (90) y del header (50),
-   por debajo del enlace de salto (100), que nunca debe quedar tapado. */
-.entrada-velo {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  background: var(--color-cacao);
-}
-
-.entrada-lazo {
-  width: min(40vw, 18rem);
-  height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .entrada-velo {
-    display: none;
-  }
-}
-```
-
-- [ ] **Step 6: Verificar**
-
-```bash
-npx playwright test tests/e2e/entrada.spec.ts && npx tsc --noEmit
-```
-
-Esperado: PASA, 6 pruebas.
-
-- [ ] **Step 7: Verificar que no hundió el LCP**
-
-```bash
-PROD=1 npx playwright test tests/e2e/presupuesto.spec.ts --project=desktop
-```
-
-Esperado: PASA. El LCP venía en 216 ms con 2500 de presupuesto. Si subió por encima de 2500, la entrada está bloqueando el pintado y hay que revisarla antes de seguir; si subió mucho pero sigue dentro, anotarlo en el commit.
-
-- [ ] **Step 8: Commit**
-
-```bash
-git add -A
-git commit -m "feat: entrada con el trazo del lazo, una vez por sesion"
-```
-
+**Hay que dejarlo escrito en el spec y en el traspaso** cuando corra la tarea 13:
+el §4 del spec promete esa entrada y ya no la va a haber.
 ---
 
 ### Task 13: Barrera de accesibilidad, presupuesto y sin-JavaScript en las seis rutas
@@ -3862,10 +3611,6 @@ for (const ruta of RUTAS) {
     await expect
       .poll(() => page.locator('[data-reveal="pendiente"]').count(), { timeout: 15_000 })
       .toBe(0)
-
-    // Tambien se espera a la entrada del lazo: escanear con el velo puesto
-    // mide el contraste contra el velo y no contra la pagina.
-    await expect(page.locator('html')).toHaveAttribute('data-entrada', 'lista')
 
     // NO se vuelve al tope antes de escanear. El hero esta fijado sin
     // espaciado, asi que arriba de todo queda superpuesto sobre las
@@ -4070,9 +3815,18 @@ En `docs/TRASPASO.md`:
 - Marcar la fase 3 como ✅ completa en la tabla del §2.
 - Actualizar el recuento de pruebas y los números de rendimiento medidos en el paso 6.
 - Añadir a `§8 Cosas que cuestan encontrar` lo que haya costado encontrar en esta fase.
+- **Corregir la afirmación falsa sobre `prefers-reduced-motion`.** Se verificó con una traza de red que bajo esa preferencia el navegador **sí** descarga GSAP, Lenis y SplitText, en la Home y en las rutas internas. La causa es que `useReducedMotion()` devuelve `false` en el primer render y su propio efecto recién después lo corrige: para entonces el `import()` dinámico ya salió, y cancelarlo no lo recupera. Hoy el comentario de `src/lib/lenis/SmoothScroll.tsx` dice *"Bajo prefers-reduced-motion no se descargan nunca"* y el traspaso lo repite. Hay que:
+  1. Anotarlo en `§8` con el mecanismo, para que nadie vuelva a deducirlo desde cero.
+  2. Sumarlo a los pendientes de la fase 4, que es la pasada de rendimiento. El arreglo va en `useReducedMotion`, compartido por siete componentes de movimiento, así que quiere su propio ciclo de prueba.
+  3. **No** tocar `useReducedMotion` en esta fase. Es decisión tomada.
 - Añadir `npm run fixtures:sembrar` y `npm run fixtures:limpiar` a la tabla de comandos del §3, con la nota de que la suite los ejecuta sola.
 - Vaciar el bloque «Fase 3 — rutas internas» del §11 y dejar la fase 4 como lo único pendiente.
 - Añadir este plan a la tabla del §12.
+- **Registrar que la entrada del lazo se canceló** (2026-08-06, decisión explícita del cliente). Toca dos documentos que hoy la prometen:
+  1. `docs/superpowers/specs/2026-08-03-fusion-con-sazon-design.md` §4 «Movimiento» dice que en la primera visita de la sesión el lazo se dibuja como trazo SVG en menos de 800 ms. Ya no va a pasar. También aparece en la tabla del §2, fila «Preloader».
+  2. `docs/TRASPASO.md`, en la lista de lo diferido a la fase 3.
+
+  Anotar además que **la primera carga de la sesión queda sin animación de llegada**: la cortina de la transición sigue sin correr ahí a propósito, porque taparía el hero justo cuando se mide el LCP.
 
 ```bash
 git add -A
@@ -4103,4 +3857,4 @@ git checkout -b fase-3-rutas
 npm run fixtures:limpiar
 ```
 
-**Orden de dependencias entre tareas:** 1 y 2 son independientes. 3 depende de 2. 4 depende de 1. 5, 6 y 7 dependen de 4. 8 depende de 4. 9 y 10 dependen de 3. 11 y 12 son independientes de todo lo anterior. 13 depende de todas.
+**Orden de dependencias entre tareas:** 1 y 2 son independientes. 3 depende de 2. 4 depende de 1. 5, 6 y 7 dependen de 4. 8 depende de 4. 9 y 10 dependen de 3. 11 es independiente de todo lo anterior. **12 está cancelada.** 13 depende de todas las demás.

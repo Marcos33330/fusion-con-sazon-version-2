@@ -7,8 +7,7 @@ import { useReducedMotion } from '@/lib/motion/useReducedMotion'
 /**
  * Modulo, no estado de React: sobrevive al remontaje de template.tsx, que
  * es exactamente lo que hace falta para distinguir "primera carga" de
- * "navegacion". En la primera carga manda la entrada del lazo y esta
- * cortina no debe correr encima.
+ * "navegacion". En la primera carga la cortina no corre.
  */
 let primeraCarga = true
 
@@ -49,7 +48,14 @@ export function Transicion() {
       primeraCarga = false
     }
 
-    // Primera carga de la sesion: la entrada del lazo se ocupa de recibir.
+    // Primera carga de la sesion: no hay cortina. Correrla aqui taparia el
+    // hero justo mientras se mide el LCP, que es la metrica que gobierna el
+    // presupuesto de rendimiento del sitio. La llegada se siente igual
+    // porque el contenido ya viene renderizado del servidor.
+    //
+    // Hasta el 2026-08-06 este hueco lo ocupaba la entrada con el trazo del
+    // lazo; el cliente la cancelo. El hueco se conserva por el motivo de
+    // arriba, que es independiente de aquella.
     if (esPrimeraCargaRef.current) {
       root.dataset.transicion = 'lista'
       return
