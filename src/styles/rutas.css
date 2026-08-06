@@ -237,3 +237,85 @@
     aspect-ratio: 2 / 3;
   }
 }
+
+.ficha-cabecera {
+  min-height: 55svh;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 1rem;
+  padding: 10rem clamp(1.5rem, 5vw, 6rem) 4rem;
+}
+
+.ficha-volver {
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.ficha-volver:hover,
+.ficha-volver:focus-visible {
+  opacity: 1;
+}
+
+.ficha-titulo {
+  margin: 0;
+}
+
+.chip {
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  font-size: 0.8125rem;
+}
+
+.ficha-cuerpo {
+  display: grid;
+  gap: 3rem;
+  padding: 5rem clamp(1.5rem, 5vw, 6rem);
+  align-items: start;
+}
+
+.ficha-foto {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.ficha-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ficha-galeria {
+  padding: 0 clamp(1.5rem, 5vw, 6rem) 8rem;
+}
+
+.ficha-galeria-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha-galeria-lista img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .ficha-cuerpo {
+    grid-template-columns: 3fr 2fr;
+    gap: 4rem;
+  }
+}
