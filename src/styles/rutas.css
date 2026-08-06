@@ -319,3 +319,16 @@
     gap: 4rem;
   }
 }
+
+/* Los eventos van en grilla vertical siempre: no son un catalogo que se
+   hojea buscando algo, son un registro de trabajo hecho. */
+@media (min-width: 900px) {
+  .eventos-lista {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem;
+  }
+
+  .eventos-lista .carta-foto {
+    aspect-ratio: 16 / 10;
+  }
+}
