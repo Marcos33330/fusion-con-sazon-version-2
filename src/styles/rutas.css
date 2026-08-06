@@ -384,3 +384,21 @@
     gap: 4rem;
   }
 }
+
+/* pointer-events: none siempre. La cortina es decorado: aunque se quedara
+   puesta por un fallo, nunca puede impedir usar el sitio. */
+.cortina {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--color-cacao);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cortina {
+    display: none;
+  }
+}
