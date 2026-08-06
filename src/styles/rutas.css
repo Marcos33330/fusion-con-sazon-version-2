@@ -188,3 +188,58 @@
     transition: none;
   }
 }
+
+.galeria-contador {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+
+/* Desde 1100 px la grilla pasa a pista horizontal. Debajo de ese ancho no
+   hay espacio para que el recorrido lateral se lea como una decision. */
+@media (min-width: 1100px) {
+  [data-pista] {
+    display: flex;
+    grid-template-columns: none;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 1.5rem;
+    /* El scrollbar nativo rompe la composicion, pero quitarlo del todo
+       esconde la unica senal de que hay mas contenido a la derecha. Se
+       adelgaza en vez de ocultarlo. */
+    scrollbar-width: thin;
+  }
+
+  [data-pista] > .carta-item {
+    flex: 0 0 22rem;
+    scroll-snap-align: start;
+  }
+
+  /* Alturas desiguales y desfasadas: es lo que da el aire editorial. En
+     una pista horizontal el desfase no se lee como error de maquetado,
+     porque las tarjetas no comparten linea de base. */
+  [data-pista] > .carta-item:nth-child(3n + 1) .carta-foto {
+    aspect-ratio: 3 / 4;
+  }
+  [data-pista] > .carta-item:nth-child(3n + 2) {
+    margin-top: 3rem;
+  }
+  [data-pista] > .carta-item:nth-child(3n + 2) .carta-foto {
+    aspect-ratio: 4 / 5;
+  }
+  [data-pista] > .carta-item:nth-child(3n + 3) {
+    margin-top: 1.25rem;
+  }
+  [data-pista] > .carta-item:nth-child(3n + 3) .carta-foto {
+    aspect-ratio: 2 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pista] {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test'
+
+test('en escritorio la carta se recorre en horizontal', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/catering')
+
+  const desborde = await page
+    .locator('[data-pista]')
+    .evaluate((e) => getComputedStyle(e).overflowX)
+  expect(['auto', 'scroll']).toContain(desborde)
+})
+
+test('en movil la carta es una grilla vertical', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/catering')
+
+  // El scroll horizontal en movil compite con el gesto natural de la
+  // pagina y es hostil para lectores de pantalla.
+  const desborde = await page
+    .locator('[data-pista]')
+    .evaluate((e) => getComputedStyle(e).overflowX)
+  expect(desborde).toBe('visible')
+})
+
+test('el contador muestra la posicion y el total', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/catering')
+
+  const total = await page.locator('[data-item]').count()
+  await expect(page.locator('[data-contador]')).toHaveText(
+    `01 / ${String(total).padStart(2, '0')}`,
+  )
+})
+
+test('el contador avanza al recorrer la pista', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/catering')
+
+  await page.locator('[data-pista]').evaluate((e) => {
+    e.scrollLeft = e.scrollWidth
+  })
+
+  const total = await page.locator('[data-item]').count()
+  await expect(page.locator('[data-contador]')).toHaveText(
+    `${String(total).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
+  )
+})
+
+test('el contador no se anuncia dos veces', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/catering')
+
+  // Es informacion visual redundante: la lista ya se recorre en orden.
+  // Anunciarla en cada scroll seria ruido constante.
+  await expect(page.locator('[data-contador]')).toHaveAttribute('aria-hidden', 'true')
+})
+
+test('la pista deja pasar el scroll nativo', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/catering')
+
+  // Lenis secuestra la rueda del documento. Sin data-lenis-prevent la
+  // pista no se puede recorrer con trackpad ni con rueda horizontal.
+  await expect(page.locator('[data-pista]')).toHaveAttribute('data-lenis-prevent', '')
+})
+
+test('el contador es prescindible sin JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1440, height: 900 },
+  })
+  const page = await ctx.newPage()
+  await page.goto('/catering')
+
+  expect(await page.locator('[data-item]').count()).toBeGreaterThan(0)
+  await ctx.close()
+})
