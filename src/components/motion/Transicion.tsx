@@ -32,12 +32,25 @@ export function Transicion() {
   const reducido = useReducedMotion()
   const [visible, setVisible] = useState(false)
 
+  // Ref por instancia: en desarrollo, Strict Mode monta, limpia y vuelve a
+  // montar cada efecto para exponer los que no toleran repetirse. Sin este
+  // ref, la segunda invocacion encontraria `primeraCarga` ya en false -la
+  // dejo asi la primera- y la cortina correria de arranque en la carga real
+  // de la sesion. El ref recuerda, para ESTA instancia, la respuesta que le
+  // toco la primera vez que el efecto corrio, asi la repeticion de Strict
+  // Mode no puede cambiar el resultado.
+  const esPrimeraCargaRef = useRef<boolean | null>(null)
+
   useEffect(() => {
     const root = document.documentElement
 
-    // Primera carga de la sesion: la entrada del lazo se ocupa de recibir.
-    if (primeraCarga) {
+    if (esPrimeraCargaRef.current === null) {
+      esPrimeraCargaRef.current = primeraCarga
       primeraCarga = false
+    }
+
+    // Primera carga de la sesion: la entrada del lazo se ocupa de recibir.
+    if (esPrimeraCargaRef.current) {
       root.dataset.transicion = 'lista'
       return
     }
