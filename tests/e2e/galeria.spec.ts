@@ -46,6 +46,19 @@ test('el contador avanza al recorrer la pista', async ({ page }) => {
   )
 })
 
+test('el contador refleja lo filtrado, no el total original', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/catering')
+
+  // Los fixtures siembran 4 platos, 2 venezolanos y 2 uruguayos: filtrar a
+  // "Venezolana" deja 2 visibles. El contador debe mostrar ese numero, no
+  // el de las 4 tarjetas originales que el filtro escondio con hidden.
+  await page.getByRole('button', { name: 'Venezolana' }).click()
+
+  await expect(page.locator('[data-item]:not([hidden])')).toHaveCount(2)
+  await expect(page.locator('[data-contador]')).toHaveText('01 / 02')
+})
+
 test('el contador no se anuncia dos veces', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/catering')
@@ -72,6 +85,9 @@ test('el contador es prescindible sin JavaScript', async ({ browser }) => {
   const page = await ctx.newPage()
   await page.goto('/catering')
 
-  expect(await page.locator('[data-item]').count()).toBeGreaterThan(0)
+  // Contar > 0 dejaria pasar una regresion que perdiera algunas tarjetas
+  // (pero no todas) en el HTML de servidor. Los fixtures siembran 4
+  // platos: sin JavaScript deben llegar los 4, sin filtro que los recorte.
+  await expect(page.locator('[data-item]')).toHaveCount(4)
   await ctx.close()
 })

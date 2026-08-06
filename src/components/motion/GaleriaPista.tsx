@@ -26,12 +26,27 @@ export function GaleriaPista({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [indice, setIndice] = useState(1)
+  // El total inicial es el del servidor (sin filtro). Una vez el efecto
+  // corre, se reemplaza por el conteo real del DOM: el filtro de
+  // CartaFiltrable esconde tarjetas con el atributo hidden, y eso reduce
+  // tanto el recorrido de scroll como la cantidad que hay que contar.
+  const [totalVisible, setTotalVisible] = useState(total)
 
   useEffect(() => {
     const pista = ref.current
-    if (!pista || total === 0) return
+    if (!pista) return
+
+    const contarVisibles = () => pista.querySelectorAll('[data-item]:not([hidden])').length
 
     const alScrollear = () => {
+      const visibles = contarVisibles()
+      setTotalVisible(visibles)
+
+      if (visibles === 0) {
+        setIndice(1)
+        return
+      }
+
       const recorrido = pista.scrollWidth - pista.clientWidth
       // Sin desborde no hay nada que contar: en movil la pista es una
       // grilla y scrollWidth iguala a clientWidth.
@@ -40,13 +55,27 @@ export function GaleriaPista({
         return
       }
       const avance = pista.scrollLeft / recorrido
-      setIndice(Math.min(total, Math.max(1, Math.round(avance * (total - 1)) + 1)))
+      setIndice(Math.min(visibles, Math.max(1, Math.round(avance * (visibles - 1)) + 1)))
     }
 
     alScrollear()
     pista.addEventListener('scroll', alScrollear, { passive: true })
-    return () => pista.removeEventListener('scroll', alScrollear)
-  }, [total])
+
+    // El filtro cambia el atributo hidden sin disparar scroll: sin este
+    // observador el contador quedaria mostrando el recuento de antes del
+    // filtro hasta el proximo gesto de scroll del usuario.
+    const observador = new MutationObserver(alScrollear)
+    observador.observe(pista, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+      subtree: true,
+    })
+
+    return () => {
+      pista.removeEventListener('scroll', alScrollear)
+      observador.disconnect()
+    }
+  }, [])
 
   const dosDigitos = (n: number) => String(n).padStart(2, '0')
 
@@ -58,12 +87,16 @@ export function GaleriaPista({
         {children}
       </div>
 
-      {/* aria-hidden: es informacion visual redundante. La lista ya se
-          recorre en orden, y anunciar el indice en cada scroll seria
-          ruido constante para un lector de pantalla. */}
-      <p data-contador aria-hidden="true" className="galeria-contador">
-        {dosDigitos(indice)} / {dosDigitos(total)}
-      </p>
+      {/* Sin nada que contar (por ejemplo /tortas-y-postres con la carta
+          vacia) no hay contador que mostrar: "01 / 00" no comunica nada.
+          aria-hidden: es informacion visual redundante. La lista ya se
+          recorre en orden, y anunciar el indice en cada scroll seria ruido
+          constante para un lector de pantalla. */}
+      {total > 0 ? (
+        <p data-contador aria-hidden="true" className="galeria-contador">
+          {dosDigitos(indice)} / {dosDigitos(totalVisible)}
+        </p>
+      ) : null}
     </div>
   )
 }

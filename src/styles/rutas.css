@@ -237,9 +237,3 @@
     aspect-ratio: 2 / 3;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  [data-pista] {
-    scroll-behavior: auto;
-  }
-}
