@@ -272,13 +272,8 @@
   margin: 0;
 }
 
-.chip {
-  margin: 0;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
-  font-size: 0.8125rem;
-}
+/* .chip vive en tokens.css: es compartida con los chips de hover de la
+   Home. */
 
 .ficha-cuerpo {
   display: grid;
