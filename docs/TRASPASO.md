@@ -30,9 +30,15 @@ ni assets.
 | 4 — Cierre y despliegue | ⬜ sin planificar |
 
 **Verificado contra build de producción, en las seis rutas** (`/`, `/nosotros`, `/catering`,
-`/tortas-y-postres`, `/eventos`, `/contacto`): JS total 225,1 KB de 240 en las seis (identico
-porque `SplitText` y `Flip` se cargan bajo demanda y no entran en la medicion de carga inicial) ·
-LCP entre 144 y 184 ms · CLS 0,0000 en todas · axe sin violaciones WCAG 2 A/AA en ninguna.
+`/tortas-y-postres`, `/eventos`, `/contacto`) — números corregidos tras la revisión final de la
+fase 3, ver §10: JS total 225,1 KB de 240 en cinco rutas y 234,1 KB en `/catering` (la única con
+filtros por `Flip`) · LCP entre 72 y 136 ms · CLS 0,0000 en cinco rutas, **0,3791 en `/catering`
+— por encima del límite de 0,1, ver §10 y §11** · axe sin violaciones WCAG 2 A/AA en ninguna.
+Las cifras anteriores (225,1 KB idéntico en las seis, CLS 0,0000 en todas) medían las páginas
+**vacías**: `playwright.config.ts` construía con `next build` antes de que `globalSetup` sembrara
+los fixtures, así que `/catering`, `/tortas-y-postres` y `/eventos` se prerenderizaban contra
+colecciones reales sin documentos. Corregido sembrando en el propio `webServer.command` de
+`PROD`, antes del build.
 
 **Suite:** 461 pruebas e2e en tres viewports (375, 768, 1440) + 45 unitarias.
 
@@ -280,20 +286,53 @@ una prueba que falla si vuelven a un import estático del módulo base.
 Medido con `PROD=1 npx playwright test tests/e2e/presupuesto.spec.ts --project=desktop`, que
 desde la fase 3 recorre las seis rutas (antes sólo medía `/`).
 
+**Corrección post-fase-3 (revisión final antes del merge a `main`):** la primera medición de la
+tarea 13 (225,1 KB idéntico en las seis, CLS 0,0000 en todas) se hizo con `/catering`,
+`/tortas-y-postres` y `/eventos` **vacías**. Playwright arranca `webServer.command` antes de
+`globalSetup`, y en `PROD` ese comando era `next build && next start`: el build prerenderizaba
+esas tres rutas contra las colecciones reales de `platos`/`tortas`/`eventos`, que están vacías
+hasta que el cliente cargue contenido — antes de que `globalSetup` sembrara los fixtures de
+prueba. Verificado contra los artefactos del build: `.next-prod/server/app/{catering,
+tortas-y-postres, eventos}.html` no tenían ni una sola `<img>`, ni `[data-item]`, sólo el bloque
+de `SinContenido`. Por eso el JS salía igual en las seis rutas (`CartaFiltrable` y `GaleriaPista`
+nunca se montaban, caen en la rama `items.length === 0` de cada página) y el CLS salía en 0,0000
+en rutas que en producción real sí van a tener imágenes. Corregido sembrando los fixtures dentro
+del propio `webServer.command` de `PROD`, antes de `next build`, en `playwright.config.ts`.
+
 | Ruta | JS total (límite 240 KB) | LCP (límite 2500 ms) | CLS (límite 0,1) |
 |---|---|---|---|
-| `/` | 225,1 KB | 144 ms | 0,0000 |
-| `/nosotros` | 225,1 KB | 184 ms | 0,0000 |
-| `/catering` | 225,1 KB | 176 ms | 0,0000 |
-| `/tortas-y-postres` | 225,1 KB | 168 ms | 0,0000 |
-| `/eventos` | 225,1 KB | 152 ms | 0,0000 |
-| `/contacto` | 225,1 KB | 164 ms | 0,0000 |
+| `/` | 225,1 KB | 116 ms | 0,0000 |
+| `/nosotros` | 225,1 KB | 96 ms | 0,0000 |
+| `/catering` | 234,1 KB | 76 ms | **0,3791 — FALLA** |
+| `/tortas-y-postres` | 225,1 KB | 88 ms | 0,0000 |
+| `/eventos` | 225,1 KB | 136 ms | 0,0000 |
+| `/contacto` | 225,1 KB | 72 ms | 0,0000 |
 
-**El JS total sale idéntico en las seis** porque `SplitText` y `Flip` se cargan bajo demanda
-(`cargarSplitText()` / `cargarFlip()`, disparados al interactuar con la carta o los filtros) y la
-prueba mide en el evento `load`, antes de esa interacción. `/catering` es la ruta que en teoría
-más pesa —es la única que usa `Flip`— pero ese peso no aparece en esta medición porque nunca se
-dispara sin un clic. Quedan **~15 KB de margen** sobre el límite de 240 en las seis rutas.
+**El JS total ya NO sale idéntico en las seis.** `/nosotros` y `/contacto` no tienen imágenes en
+sus fixtures actuales (retrato de Herminia y Oscar y mapa aparte) y siguen en 225,1 KB.
+`/catering`, `/tortas-y-postres` y `/eventos` ahora sí montan `CartaFiltrable`/`GaleriaPista` con
+contenido real; sólo `/catering` sube (234,1 KB) porque es la única ruta con filtros por cocina
+(`CartaFiltrable`, que carga `Flip` bajo demanda) — `Flip` en sí sigue sin entrar en esta medición
+porque `cargarFlip()` se dispara al interactuar, no al cargar. Quedan **~6 KB de margen** sobre
+el límite de 240 en `/catering`, la ruta más pesada, y ~15 KB en el resto. **Revisar antes de
+sumar peso a esa ruta.**
+
+**`/catering` no pasa el presupuesto de CLS (0,3791 sobre un límite de 0,1) y esto NO estaba
+visible antes de esta corrección.** Es un hallazgo nuevo, no uno de los cuatro que motivaron esta
+revisión final, y no se intentó arreglar aquí — corregirlo implica decidir un cambio de
+comportamiento en `CartaFiltrable`, que es exactamente el tipo de decisión que esta revisión
+evita tomar por su cuenta. Hipótesis con evidencia directa: `CartaFiltrable`
+(`src/components/ui/CartaFiltrable.tsx`) corre `aplicar(filtro)` en un `useEffect` que se dispara
+también en el montaje inicial (`filtro === 'todo'`), no sólo cuando el usuario cambia de filtro.
+Ese primer disparo entra igual por la rama de `Flip`: `Flip.getState(items)` seguido de
+`Flip.from(estado, { absolute: true, ... })`, que pone los ítems en `position: absolute`
+temporalmente para poder interpolar — un cambio real de layout, no sólo un transform — aunque
+ningún filtro haya cambiado nada. `/tortas-y-postres` y `/eventos` usan el mismo `GaleriaPista`
+con contenido real y dan CLS 0,0000: la única diferencia estructural con `/catering` es que ellas
+no pasan por `CartaFiltrable`. Antes de esta corrección nunca se vio porque `/catering` sólo se
+medía vacía (cero `[data-item]`, nada que mover). **Antes de mezclar a `main`, decidir: saltar el
+paso por `Flip` en el primer render de `CartaFiltrable` (sólo animar cambios reales de filtro), o
+aceptar el CLS y documentar por qué.**
 
 **Los límites se movieron dos veces, con motivo:**
 
