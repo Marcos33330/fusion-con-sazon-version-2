@@ -36,6 +36,24 @@ test('el contador avanza al recorrer la pista', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/catering')
 
+  // Esperar a que la pista DESBORDE antes de scrollearla.
+  //
+  // Sin esto la prueba mide demasiado temprano: las fotos de las tarjetas
+  // todavia no cargaron, los items flex no alcanzaron su ancho y scrollWidth
+  // iguala a clientWidth. Asignar scrollLeft sobre un contenedor que no
+  // desborda lo deja en 0, el listener no ve ningun cambio y el contador se
+  // queda en 01 — y el fallo culpa al componente por una carrera de la
+  // prueba. Medido: scrollWidth 1296 = clientWidth 1296 al llegar, y
+  // recorrido 184 unos instantes despues.
+  //
+  // Esperar a data-lenis="on" no alcanza: Lenis monta mucho antes que las
+  // imagenes. La condicion que hace falta es la del desborde, y es la que se
+  // espera aca.
+  await page.waitForFunction(() => {
+    const pista = document.querySelector('[data-pista]')
+    return !!pista && pista.scrollWidth > pista.clientWidth
+  })
+
   await page.locator('[data-pista]').evaluate((e) => {
     e.scrollLeft = e.scrollWidth
   })

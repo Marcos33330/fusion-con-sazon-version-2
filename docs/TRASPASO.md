@@ -26,13 +26,15 @@ ni assets.
 | 0 — Fundaciones | ✅ completa |
 | 1 — Contenido y panel | ✅ completa |
 | 2 — Home | ✅ completa |
-| 3 — Rutas internas | ⬜ sin planificar |
+| 3 — Rutas internas | ✅ completa |
 | 4 — Cierre y despliegue | ⬜ sin planificar |
 
-**Verificado contra build de producción:** LCP 216 ms · CLS 0,0000 · JS total 198,1 KB de 240 ·
-axe sin violaciones WCAG 2 A/AA.
+**Verificado contra build de producción, en las seis rutas** (`/`, `/nosotros`, `/catering`,
+`/tortas-y-postres`, `/eventos`, `/contacto`): JS total 225,1 KB de 240 en las seis (identico
+porque `SplitText` y `Flip` se cargan bajo demanda y no entran en la medicion de carga inicial) ·
+LCP entre 144 y 184 ms · CLS 0,0000 en todas · axe sin violaciones WCAG 2 A/AA en ninguna.
 
-**Suite:** 315 pruebas e2e en tres viewports (375, 768, 1440) + 32 unitarias.
+**Suite:** 461 pruebas e2e en tres viewports (375, 768, 1440) + 45 unitarias.
 
 `main` está limpio y subido a https://github.com/Marcos33330/fusion-con-sazon-version-2
 
@@ -69,7 +71,13 @@ npx tsc --noEmit                 # chequeo de tipos
 npm run generate:importmap       # tras agregar plugins de Payload
 npm run migrate:wp               # migracion desde WordPress (ya ejecutada)
 npm run verificar:almacenamiento # sube una imagen real a UploadThing y la borra
+npm run fixtures:sembrar         # crea documentos e2e- de prueba en la base real
+npm run fixtures:limpiar         # los borra
 ```
+
+**La suite de e2e siembra y limpia los fixtures sola** (`tests/global-setup.ts` /
+`global-teardown.ts` llaman a `fixtures:sembrar` y `fixtures:limpiar`); los comandos de arriba
+son para correrlos a mano si una ejecución se interrumpe y quedan documentos `e2e-` sueltos.
 
 **Medición de presupuesto y rendimiento** — obligatorio `PROD=1`, que construye en `.next-prod`
 para no chocar con el servidor de desarrollo:
@@ -185,6 +193,42 @@ Aprendidas a los golpes. Leer antes de depurar.
 - **La suite falla bajo carga si no se precalienta.** `tests/global-setup.ts` pide `/` y `/admin`
   una vez antes de arrancar los workers: sin eso los tres piden `/admin` en frío a la vez.
 - **Verificar con `&&`, nunca con `;`.** `npx tsc --noEmit; echo "ok"` imprime "ok" aunque falle.
+- **Un `node` viejo colgado del puerto 3000 hace que `reuseExistingServer` de Playwright se
+  enganche a él en vez de levantar uno nuevo.** Las peticiones a la API entonces devuelven la
+  página HTML de error en lugar de JSON, y el síntoma es un `SyntaxError: Unexpected token '<'`
+  que no tiene nada que ver con el código que se está probando. Revisar
+  `netstat -ano | findstr :3000` antes de sospechar de la prueba.
+- **`cursor.spec.ts` en el proyecto `movil` y `smoke.spec.ts` en `desktop` fallan a veces bajo
+  carga paralela** y pasan limpio en aislamiento. Si fallan, repetirlos solos antes de dar por
+  real el fallo.
+- **`transicion.spec.ts` mide el modo de movimiento reducido con un umbral de 400 ms**, no con
+  una garantía estructural. Es la prueba más propensa a flaquear bajo carga; si falla, repetirla
+  aislada.
+
+### Extendiendo la barrera de accesibilidad a las seis rutas (fase 3)
+
+- **`color-mix(in srgb, var(--fg) 55%, transparent)` da 3,73 de contraste sobre crema, por debajo
+  del 4,5 que exige AA.** Lo usaban `.pie` (fecha en las tarjetas de carta) y `.galeria-contador`
+  (el índice "3 / 12" de la galería). Axe lo marcó en `/catering`, `/tortas-y-postres` y
+  `/eventos` en cuanto la barrera se extendió más allá de la Home, donde ninguna de las dos
+  clases se usa. Subido a 65% (contraste 5,13) en `src/styles/tokens.css` y
+  `src/styles/rutas.css`.
+- **El botón de WhatsApp de `/contacto` se veía cacao sobre frambuesa (3,55 de contraste) en vez
+  del blanco documentado junto a `.cta-boton` en `home.css` (4,66).** No era un problema de la
+  fusión con el fondo de la sección: `.contacto-lista a { color: inherit }` en `rutas.css`
+  compite por especificidad con `.cta-boton { color: #fff }` sobre el mismo `<a>` — clase+tipo
+  (0,0,1,1) le gana a clase sola (0,0,1,0) — y `.cta-boton` sólo se usa dentro de esa lista en
+  `/contacto`, así que nunca se disparaba en la Home. Arreglado acotando el selector genérico a
+  `.contacto-lista a:not(.cta-boton)`.
+- **`prefers-reduced-motion` NO evita que se descarguen GSAP, Lenis y SplitText.** Verificado con
+  traza de red: bajan igual, en la Home y en las rutas internas, aunque la preferencia esté
+  activa. La causa: `useReducedMotion()` devuelve `false` en el primer render — es un hook de
+  React, no puede conocer `matchMedia` antes de montar — y recién su propio efecto lo corrige
+  después. Para entonces el `import()` dinámico dentro de `SmoothScroll.tsx` y equivalentes ya
+  salió; cancelarlo en el cleanup no recupera el byte que ya viajó. El comentario de
+  `src/lib/lenis/SmoothScroll.tsx` ("Bajo prefers-reduced-motion no se descargan nunca") es
+  **falso** y este documento lo repetía; ambos quedan corregidos acá, pero el código no se toca
+  en esta fase — ver §11, fase 4.
 
 ### Windows
 
@@ -233,27 +277,40 @@ una prueba que falla si vuelven a un import estático del módulo base.
 
 ## 10. Presupuesto de rendimiento
 
-| Métrica | Límite | Actual |
-|---|---|---|
-| JS **bloqueante** | 160 KB | ~142 KB |
-| JS total | 240 KB | 198,1 KB |
-| LCP | 2500 ms | 216 ms |
-| CLS | 0,1 | 0,0000 |
+Medido con `PROD=1 npx playwright test tests/e2e/presupuesto.spec.ts --project=desktop`, que
+desde la fase 3 recorre las seis rutas (antes sólo medía `/`).
+
+| Ruta | JS total (límite 240 KB) | LCP (límite 2500 ms) | CLS (límite 0,1) |
+|---|---|---|---|
+| `/` | 225,1 KB | 144 ms | 0,0000 |
+| `/nosotros` | 225,1 KB | 184 ms | 0,0000 |
+| `/catering` | 225,1 KB | 176 ms | 0,0000 |
+| `/tortas-y-postres` | 225,1 KB | 168 ms | 0,0000 |
+| `/eventos` | 225,1 KB | 152 ms | 0,0000 |
+| `/contacto` | 225,1 KB | 164 ms | 0,0000 |
+
+**El JS total sale idéntico en las seis** porque `SplitText` y `Flip` se cargan bajo demanda
+(`cargarSplitText()` / `cargarFlip()`, disparados al interactuar con la carta o los filtros) y la
+prueba mide en el evento `load`, antes de esa interacción. `/catering` es la ruta que en teoría
+más pesa —es la única que usa `Flip`— pero ese peso no aparece en esta medición porque nunca se
+dispara sin un clic. Quedan **~15 KB de margen** sobre el límite de 240 en las seis rutas.
 
 **Los límites se movieron dos veces, con motivo:**
 
-- Bloqueante 140 → 160 KB: React 19 + Next 16 ocupan **111 KB de piso** que no se recorta sin
-  cambiar de framework.
+- Bloqueante 140 → 160 KB (fase 2): React 19 + Next 16 ocupan **111 KB de piso** que no se
+  recorta sin cambiar de framework. Esta métrica se **descartó el 2026-08-04**, antes de la fase
+  3: clasificaba archivos según cayeran antes o después del evento `load`, y eso resultó ser un
+  accidente de temporización, no una medida real de lo que bloquea. La reemplazó el LCP.
 - Total 200 → 240 KB: lo que percibe quien busca catering desde el celular es **cuándo puede
-  leer y tocar**, y eso lo gobierna el bloqueante y el LCP. Los 43 KB de GSAP y Lenis llegan
-  después de que la página ya es usable. La alternativa era rehacer la arquitectura de
-  movimiento entera para defender un número redondo elegido a ojo.
+  leer y tocar**, y eso lo gobierna el LCP, no el total. Los 43 KB de GSAP y Lenis llegan después
+  de que la página ya es usable. La alternativa era rehacer la arquitectura de movimiento entera
+  para defender un número redondo elegido a ojo.
 
-**El límite que protege la experiencia real es el bloqueante.**
+**El límite que protege la experiencia real es el LCP.**
 
-Si aprieta, recortar en este orden: verificar que SplitText y Flip sigan bajo demanda → que GSAP
-y Lenis sigan importándose dentro de efectos → reducir componentes cliente → quitar el cursor
-propio, que es el de menor valor por kilobyte.
+Si el JS total aprieta, recortar en este orden: verificar que SplitText y Flip sigan bajo demanda
+→ que GSAP y Lenis sigan importándose dentro de efectos → reducir componentes cliente → quitar el
+cursor propio, que es el de menor valor por kilobyte. No hizo falta recortar nada en la fase 3.
 
 ---
 
@@ -273,20 +330,6 @@ propio, que es el de menor valor por kilobyte.
    que falta el dato. Es trabajo humano.
 5. **Cargar platos y tortas** con sus nombres reales.
 
-### Fase 3 — rutas internas (sin planificar)
-
-`/catering` · `/tortas-y-postres` · `/eventos` · `/nosotros` · `/contacto`, más las fichas
-`/catering/[slug]` y `/tortas-y-postres/[slug]`.
-
-Incluye lo que se difirió a propósito:
-- **Galería con scroll horizontal y contador de índice** — sólo en escritorio; en móvil, grilla
-  vertical. El scroll horizontal compite con el gesto natural y es hostil para lectores de
-  pantalla.
-- **Filtros por cocina animados con `Flip`** — viven en `/catering`, no en la Home.
-- **Transiciones entre páginas** — con overlay propio en `template.tsx`. **Barba.js no sirve:**
-  asume que controla el DOM y choca con React.
-- **Entrada con el trazo del lazo**, una vez por sesión, menos de 800 ms.
-
 ### Fase 4 — cierre y despliegue
 
 - Despliegue en Vercel **primero en un subdominio de pruebas**, y recién después apuntar
@@ -297,6 +340,25 @@ Incluye lo que se difirió a propósito:
   @payloadcms/db-postgres`. Son herramientas de compilación, no llegan al runtime, y no se
   resuelven hasta que Payload actualice `drizzle-kit`. Hay un override de `undici` en
   `package.json` con nota para revisarlo.
+- **Arreglar que `prefers-reduced-motion` no evite la descarga de GSAP, Lenis y SplitText.**
+  El mecanismo está en el §8. Son unos 48 KB que bajan a alguien que pidió explícitamente
+  menos movimiento; no rompe nada visible, pero incumple una promesa escrita. El arreglo va en
+  `src/lib/motion/useReducedMotion.ts`, que **comparten siete componentes de movimiento**, así
+  que quiere su propio ciclo de prueba sobre todos ellos. Diferido acá por decisión explícita
+  del cliente el 2026-08-06, con la fase 3 a mitad de camino.
+- **No hay navegación en móvil.** Por debajo de 1100 px el `nav` del header está en
+  `display: none` y **no existe ningún menú alternativo**: ni hamburguesa, ni desplegable, ni
+  enlaces en el pie. Desde un celular sólo se llega a las otras rutas por los enlaces que
+  aparecen dentro del contenido. No lo introdujo la fase 3 —viene del header de la fase 2— pero
+  la barrera de esta fase lo dejó a la vista, porque la prueba que recorre los cinco destinos
+  falla en móvil y en tablet. Es la carencia más seria que queda abierta: el negocio se consulta
+  desde el teléfono.
+- **Revisar el presupuesto antes de sumar nada.** La fase 3 cerró en 225,1 KB de 240: quedan
+  menos de 15 KB. El orden de recorte, si aprieta, está en el §10.
+- **Decidir qué hacer con el `iframe` del mapa de `/contacto`.** Es el único elemento de
+  terceros del sitio. Hoy va con `loading="lazy"`, `title` y un enlace de texto debajo por si
+  está bloqueado, pero sigue siendo una petición a Google en una página que por lo demás no
+  hace ninguna.
 
 ### Fuera de alcance
 
@@ -311,6 +373,7 @@ E-commerce · formularios · 3D/WebGL · multi-idioma · blog · los 20 videos M
 | `docs/superpowers/specs/2026-08-03-fusion-con-sazon-design.md` | Spec de diseño. **Leer primero.** |
 | `docs/superpowers/plans/2026-08-03-fusion-con-sazon-fases-0-1.md` | Plan de fases 0 y 1, ejecutado |
 | `docs/superpowers/plans/2026-08-04-fusion-con-sazon-fase-2-home.md` | Plan de fase 2, ejecutado |
+| `docs/superpowers/plans/2026-08-05-fusion-con-sazon-fase-3-rutas.md` | Plan de fase 3, ejecutado. Su tarea 12 es el registro de la entrada del lazo cancelada, con el diseño recuperable del historial |
 
 El apartado **7 bis** del spec tiene los nueve recursos de composición detectados en la
 referencia, con la traducción de cada uno.

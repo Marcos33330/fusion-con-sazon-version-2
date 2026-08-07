@@ -117,7 +117,9 @@ section[data-theme='dark'] {
   font-size: 0.875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--fg) 55%, transparent);
+  /* 55% daba 3,73 de contraste sobre crema, por debajo del 4,5 que exige
+     WCAG AA. 65% sube a 5,13 y sigue leyendose como texto secundario. */
+  color: color-mix(in srgb, var(--fg) 65%, transparent);
 }
 
 /* La palabra acentuada: italica de Fraunces con degradado ambar a

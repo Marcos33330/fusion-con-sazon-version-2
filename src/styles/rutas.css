@@ -194,7 +194,9 @@
   font-size: 0.875rem;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--fg) 55%, transparent);
+  /* 55% daba 3,73 de contraste sobre crema, por debajo del 4,5 que exige
+     WCAG AA. 65% sube a 5,13 y sigue leyendose como texto secundario. */
+  color: color-mix(in srgb, var(--fg) 65%, transparent);
 }
 
 /* Desde 1100 px la grilla pasa a pista horizontal. Debajo de ese ancho no
@@ -354,7 +356,11 @@
   justify-items: start;
 }
 
-.contacto-lista a {
+/* :not(.cta-boton) para no pisar el blanco fijo del boton de WhatsApp: sin
+   esto la regla gana por especificidad (clase + tipo vs. solo clase) y el
+   boton queda cacao sobre frambuesa, 3,55 de contraste en vez del 4,66
+   documentado junto a .cta-boton en home.css. */
+.contacto-lista a:not(.cta-boton) {
   color: inherit;
 }
 

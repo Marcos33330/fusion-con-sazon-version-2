@@ -33,7 +33,7 @@ La referencia se inspeccionó en vivo el 2026-08-03. Sus decisiones reales:
 | Tema por sección | `data-theme` en cada `<section>`, el header invierte su color | **igual** |
 | Transiciones de página | Barba.js | **overlay propio con GSAP** (Barba no es compatible con React) |
 | 3D / WebGL | ninguno | **ninguno** |
-| Preloader | contador 0→99 | **trazo del lazo del logo, una vez por sesión** |
+| Preloader | contador 0→99 | ~~trazo del lazo del logo, una vez por sesión~~ **cancelado, 2026-08-06** — sin preloader, sin animación de llegada en la primera visita |
 | Estilos | CSS propio | **Tailwind v4 con los tokens en `@theme`** |
 | Tamaño de raíz | `font-size` en `vw` puro | **`clamp()` con suelo en `rem`** (ver §8) |
 | Bundle JS | 990 KB sin comprimir (≈250 KB comprimido) | **objetivo < 200 KB comprimido** (ver §8) |
@@ -115,8 +115,11 @@ adorno suelto. Aparece como transición entre secciones, como trayectoria de los
 como recorrido del cursor sobre la carta.
 
 - Un solo easing en todo el sitio: `cubic-bezier(.16, 1, .3, 1)`.
-- **Entrada:** en la primera visita de la sesión, el lazo se dibuja una vez como trazo SVG en
-  menos de 800 ms. No se repite en navegaciones posteriores de la misma sesión.
+- **Entrada: cancelada** (2026-08-06, decisión explícita del cliente). Se había planeado que en
+  la primera visita de la sesión el lazo se dibujara una vez como trazo SVG en menos de 800 ms.
+  No va a implementarse. La primera carga de una sesión queda **sin animación de llegada**: la
+  cortina de la transición de página tampoco corre ahí a propósito, porque taparía el hero justo
+  cuando se mide el LCP.
 - **Transiciones de página:** overlay dirigido por GSAP desde `template.tsx`.
 - **Reveals:** `SplitText` por línea en títulos, desplazamiento y opacidad en bloques.
 - **Tema por sección:** un único `IntersectionObserver` escribe custom properties; no se

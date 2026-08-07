@@ -13,6 +13,17 @@ export default defineConfig({
   testDir: './tests/e2e',
   globalSetup: './tests/global-setup.ts',
   globalTeardown: './tests/global-teardown.ts',
+
+  /**
+   * 60 s por prueba, no los 30 s por defecto.
+   *
+   * Varias pruebas declaran margenes de 60 s en su expect —el panel de
+   * Payload se compila bajo demanda y tarda— pero con el tope por defecto en
+   * 30 s ese margen nunca se usaba: el test moria antes de que el expect
+   * agotara el suyo, y el mensaje de error culpaba al elemento que faltaba en
+   * vez de a la compilacion que no habia terminado.
+   */
+  timeout: 60_000,
   use: { baseURL: BASE },
   webServer: {
     command: PROD ? `npm run build && npm start -- -p ${PORT}` : 'npm run dev',
