@@ -16,7 +16,13 @@
   grid-column: 1 / -1;
   padding: 4rem 0;
   max-width: 40ch;
-  color: color-mix(in srgb, var(--fg) 60%, transparent);
+  /* 60% daba 4,4:1 de contraste sobre crema, por debajo del 4,5 que exige
+     WCAG AA para texto normal. Sube a 65% (mismo ajuste que .pie y
+     .galeria-contador) -> 5,13:1. La barrera de accesibilidad no lo vio
+     porque el escaneo corre con los fixtures sembrados: el estado vacio
+     que SinContenido documenta como "lo primero que veran Herminia y
+     Oscar" nunca se renderiza durante el escaneo. */
+  color: color-mix(in srgb, var(--fg) 65%, transparent);
 }
 
 /* Prosa del panel: el editor no controla el ancho de linea, asi que lo
