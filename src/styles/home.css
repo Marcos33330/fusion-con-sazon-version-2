@@ -159,12 +159,8 @@
   transition: opacity 0.4s var(--ease);
 }
 
-.chip {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--fg) 10%, transparent);
-  font-size: 0.8125rem;
-}
+/* .chip vive en tokens.css: es compartida con las tarjetas de carta y la
+   cabecera de ficha de las rutas internas. */
 
 .tarjeta-enlace:hover .chips,
 .tarjeta-enlace:focus-visible .chips {

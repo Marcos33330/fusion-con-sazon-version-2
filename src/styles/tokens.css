@@ -117,7 +117,30 @@ section[data-theme='dark'] {
   font-size: 0.875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--fg) 55%, transparent);
+  /* 55% daba 3,73 de contraste sobre crema, por debajo del 4,5 que exige
+     WCAG AA. 65% sube a 5,13 y sigue leyendose como texto secundario. */
+  color: color-mix(in srgb, var(--fg) 65%, transparent);
+}
+
+/* Etiqueta compartida: chips de cocina en la Home (TarjetaSeccion), en las
+   tarjetas de carta (TarjetaCarta) y en la cabecera de ficha (FichaProducto).
+   Vivia duplicada en home.css y rutas.css con valores distintos (10% vs 12%
+   de mezcla, 0.3/0.7rem vs 0.35/0.85rem de relleno); como ambas reglas caen
+   con la misma especificidad, la que cargaba despues en layout.tsx
+   (rutas.css) le ganaba a la de home.css en todas partes, incluida la Home
+   — un restyle silencioso que ninguna prueba detecto porque ninguna
+   verifica el estilo del chip. Se conserva el valor de home.css: es el que
+   paso la revision de la fase 2 sobre la Home, la superficie con mas trafico
+   y la unica donde el chip compite visualmente con una foto de fondo en
+   hover. margin: 0 se suma porque TarjetaCarta y FichaProducto lo montan en
+   un <p>, que trae margen por defecto del navegador; en el <li> de la Home
+   no cambia nada porque los <li> ya nacen sin margen. */
+.chip {
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+  font-size: 0.8125rem;
 }
 
 /* La palabra acentuada: italica de Fraunces con degradado ambar a

@@ -1,0 +1,360 @@
+/* Estilos de las rutas internas. La Home vive en home.css. */
+
+.encabezado-ruta {
+  min-height: 60svh;
+  display: grid;
+  align-content: end;
+  gap: 1.5rem;
+  padding: 12rem clamp(1.5rem, 5vw, 6rem) 5rem;
+}
+
+.encabezado-titulo {
+  margin: 0;
+}
+
+.sin-contenido {
+  grid-column: 1 / -1;
+  padding: 4rem 0;
+  max-width: 40ch;
+  /* 60% daba 4,4:1 de contraste sobre crema, por debajo del 4,5 que exige
+     WCAG AA para texto normal. Sube a 65% (mismo ajuste que .pie)
+     -> 5,13:1. La barrera de accesibilidad no lo vio
+     porque el escaneo corre con los fixtures sembrados: el estado vacio
+     que SinContenido documenta como "lo primero que veran Herminia y
+     Oscar" nunca se renderiza durante el escaneo. */
+  color: color-mix(in srgb, var(--fg) 65%, transparent);
+}
+
+/* Prosa del panel: el editor no controla el ancho de linea, asi que lo
+   fija el sitio. Mas de 70 caracteres por linea cansa la lectura. */
+.prosa {
+  max-width: 62ch;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.prosa p {
+  margin: 0;
+  color: color-mix(in srgb, var(--fg) 80%, transparent);
+}
+
+.prosa h2,
+.prosa h3,
+.prosa h4 {
+  margin: 1.5rem 0 0;
+}
+
+.prosa a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ruta-historia {
+  display: grid;
+  gap: 3rem;
+  padding: 6rem clamp(1.5rem, 5vw, 6rem);
+  align-items: start;
+}
+
+.historia-retrato {
+  border-radius: 0.75rem;
+  aspect-ratio: 4 / 5;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.historia-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  .ruta-historia {
+    grid-template-columns: 2fr 3fr;
+    gap: 4rem;
+  }
+}
+
+.ruta-carta {
+  padding: 5rem clamp(1.5rem, 5vw, 6rem) 8rem;
+}
+
+.carta-lista {
+  display: grid;
+  gap: 2rem;
+}
+
+.carta-item {
+  margin: 0;
+}
+
+/* El atributo hidden lo pone el filtro. Sin esto, el display:grid de la
+   tarjeta le gana a la hoja del navegador y el elemento sigue visible. */
+.carta-item[hidden] {
+  display: none;
+}
+
+.carta-enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.carta-foto {
+  overflow: hidden;
+  border-radius: 0.5rem;
+  aspect-ratio: 3 / 4;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.carta-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.8s var(--ease);
+}
+
+.carta-enlace:hover .carta-foto img,
+.carta-enlace:focus-visible .carta-foto img {
+  scale: 1.04;
+}
+
+.carta-info {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.carta-titulo {
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+}
+
+.carta-descripcion {
+  margin: 0;
+  max-width: 40ch;
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+}
+
+.carta-vacia {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 700px) {
+  .carta-lista {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta-foto img {
+    transition: none;
+  }
+  .carta-enlace:hover .carta-foto img,
+  .carta-enlace:focus-visible .carta-foto img {
+    scale: 1;
+  }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.filtro {
+  padding: 0.6rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+/* El estado activo no se marca solo con color: quien no distingue tonos
+   necesita otra senal, y aria-pressed ya la da a los lectores. El borde
+   solido la hace visible tambien a la vista. */
+.filtro[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filtro {
+    transition: none;
+  }
+}
+
+.ficha-cabecera {
+  min-height: 55svh;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 1rem;
+  padding: 10rem clamp(1.5rem, 5vw, 6rem) 4rem;
+}
+
+.ficha-volver {
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.ficha-volver:hover,
+.ficha-volver:focus-visible {
+  opacity: 1;
+}
+
+.ficha-titulo {
+  margin: 0;
+}
+
+/* .chip vive en tokens.css: es compartida con los chips de hover de la
+   Home. */
+
+.ficha-cuerpo {
+  display: grid;
+  gap: 3rem;
+  padding: 5rem clamp(1.5rem, 5vw, 6rem);
+  align-items: start;
+}
+
+.ficha-foto {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.ficha-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ficha-galeria {
+  padding: 0 clamp(1.5rem, 5vw, 6rem) 8rem;
+}
+
+.ficha-galeria-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha-galeria-lista img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .ficha-cuerpo {
+    grid-template-columns: 3fr 2fr;
+    gap: 4rem;
+  }
+}
+
+/* Los eventos van en grilla vertical siempre: no son un catalogo que se
+   hojea buscando algo, son un registro de trabajo hecho. */
+@media (min-width: 900px) {
+  .eventos-lista {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem;
+  }
+
+  .eventos-lista .carta-foto {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.ruta-contacto {
+  display: grid;
+  gap: 3rem;
+  padding: 5rem clamp(1.5rem, 5vw, 6rem) 8rem;
+  align-items: start;
+}
+
+.contacto-datos {
+  display: grid;
+  gap: 2rem;
+}
+
+.contacto-lista {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-items: start;
+}
+
+/* :not(.cta-boton) para no pisar el blanco fijo del boton de WhatsApp: sin
+   esto la regla gana por especificidad (clase + tipo vs. solo clase) y el
+   boton queda cacao sobre frambuesa, 3,55 de contraste en vez del 4,66
+   documentado junto a .cta-boton en home.css. */
+.contacto-lista a:not(.cta-boton) {
+  color: inherit;
+}
+
+.contacto-mapa {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* aspect-ratio declarado: el iframe carga en diferido y sin proporcion
+   fija empujaria el contenido al aparecer. */
+.contacto-mapa iframe {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.contacto-mapa a {
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+}
+
+@media (min-width: 900px) {
+  .ruta-contacto {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+}
+
+/* pointer-events: none siempre. La cortina es decorado: aunque se quedara
+   puesta por un fallo, nunca puede impedir usar el sitio. */
+.cortina {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--color-cacao);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cortina {
+    display: none;
+  }
+}
