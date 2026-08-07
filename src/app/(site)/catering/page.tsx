@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-import { GaleriaPista } from '@/components/motion/GaleriaPista'
 import { CartaFiltrable } from '@/components/ui/CartaFiltrable'
 import { EncabezadoRuta } from '@/components/ui/EncabezadoRuta'
 import { SinContenido } from '@/components/ui/SinContenido'
@@ -39,11 +38,11 @@ export default async function CateringPage() {
           <SinContenido mensaje="Todavía no hay platos publicados. Escribinos por WhatsApp y te contamos qué estamos cocinando." />
         ) : (
           <CartaFiltrable>
-            <GaleriaPista total={items.length}>
+            <div className="carta-lista">
               {items.map((item, i) => (
                 <TarjetaCarta key={item.slug} item={item} indice={i} />
               ))}
-            </GaleriaPista>
+            </div>
           </CartaFiltrable>
         )}
       </section>

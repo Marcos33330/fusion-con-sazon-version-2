@@ -17,8 +17,8 @@
   padding: 4rem 0;
   max-width: 40ch;
   /* 60% daba 4,4:1 de contraste sobre crema, por debajo del 4,5 que exige
-     WCAG AA para texto normal. Sube a 65% (mismo ajuste que .pie y
-     .galeria-contador) -> 5,13:1. La barrera de accesibilidad no lo vio
+     WCAG AA para texto normal. Sube a 65% (mismo ajuste que .pie)
+     -> 5,13:1. La barrera de accesibilidad no lo vio
      porque el escaneo corre con los fixtures sembrados: el estado vacio
      que SinContenido documenta como "lo primero que veran Herminia y
      Oscar" nunca se renderiza durante el escaneo. */
@@ -192,57 +192,6 @@
 @media (prefers-reduced-motion: reduce) {
   .filtro {
     transition: none;
-  }
-}
-
-.galeria-contador {
-  margin: 1.5rem 0 0;
-  font-size: 0.875rem;
-  letter-spacing: 0.12em;
-  font-variant-numeric: tabular-nums;
-  /* 55% daba 3,73 de contraste sobre crema, por debajo del 4,5 que exige
-     WCAG AA. 65% sube a 5,13 y sigue leyendose como texto secundario. */
-  color: color-mix(in srgb, var(--fg) 65%, transparent);
-}
-
-/* Desde 1100 px la grilla pasa a pista horizontal. Debajo de ese ancho no
-   hay espacio para que el recorrido lateral se lea como una decision. */
-@media (min-width: 1100px) {
-  [data-pista] {
-    display: flex;
-    grid-template-columns: none;
-    gap: 1.5rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 1.5rem;
-    /* El scrollbar nativo rompe la composicion, pero quitarlo del todo
-       esconde la unica senal de que hay mas contenido a la derecha. Se
-       adelgaza en vez de ocultarlo. */
-    scrollbar-width: thin;
-  }
-
-  [data-pista] > .carta-item {
-    flex: 0 0 22rem;
-    scroll-snap-align: start;
-  }
-
-  /* Alturas desiguales y desfasadas: es lo que da el aire editorial. En
-     una pista horizontal el desfase no se lee como error de maquetado,
-     porque las tarjetas no comparten linea de base. */
-  [data-pista] > .carta-item:nth-child(3n + 1) .carta-foto {
-    aspect-ratio: 3 / 4;
-  }
-  [data-pista] > .carta-item:nth-child(3n + 2) {
-    margin-top: 3rem;
-  }
-  [data-pista] > .carta-item:nth-child(3n + 2) .carta-foto {
-    aspect-ratio: 4 / 5;
-  }
-  [data-pista] > .carta-item:nth-child(3n + 3) {
-    margin-top: 1.25rem;
-  }
-  [data-pista] > .carta-item:nth-child(3n + 3) .carta-foto {
-    aspect-ratio: 2 / 3;
   }
 }
 

@@ -35,13 +35,16 @@ test('las tarjetas no declaran cocina', async ({ page }) => {
   expect(await page.locator('[data-item][data-cocina]').count()).toBe(0)
 })
 
-test('tambien se recorre en horizontal en escritorio', async ({ page }) => {
+test('tambien es una grilla vertical en escritorio', async ({ page }) => {
+  // La pista horizontal se retiro el 2026-08-06 (ver galeria.spec.ts): un
+  // mouse comun no podia moverla. La carta es grilla vertical a cualquier
+  // ancho, aca tambien.
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/tortas-y-postres')
   const desborde = await page
-    .locator('[data-pista]')
+    .locator('.carta-lista')
     .evaluate((e) => getComputedStyle(e).overflowX)
-  expect(['auto', 'scroll']).toContain(desborde)
+  expect(desborde).toBe('visible')
 })
 
 test('se lee con JavaScript desactivado y sin formularios', async ({ browser }) => {

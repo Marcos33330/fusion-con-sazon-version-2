@@ -5,7 +5,6 @@ import config from '@payload-config'
 import { EncabezadoRuta } from '@/components/ui/EncabezadoRuta'
 import { SinContenido } from '@/components/ui/SinContenido'
 import { TarjetaCarta } from '@/components/ui/TarjetaCarta'
-import { GaleriaPista } from '@/components/motion/GaleriaPista'
 import { desdeTorta } from '@/lib/carta'
 
 export const metadata: Metadata = {
@@ -36,11 +35,11 @@ export default async function TortasPage() {
         {items.length === 0 ? (
           <SinContenido mensaje="Todavía no hay tortas ni postres publicados. Escribinos por WhatsApp y te mostramos lo que hacemos." />
         ) : (
-          <GaleriaPista total={items.length}>
+          <div className="carta-lista">
             {items.map((item, i) => (
               <TarjetaCarta key={item.slug} item={item} indice={i} />
             ))}
-          </GaleriaPista>
+          </div>
         )}
       </section>
     </main>
