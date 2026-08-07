@@ -255,17 +255,19 @@ que no se ven en el código, y son las que separan un sitio correcto de uno que 
 | 3 | **Titular del hero partido hacia los bordes**, con el objeto visual en el centro | "Fusión" ← → "con Sazón". Ver nota abajo |
 | 4 | **Hero fijado que escala**: la imagen crece hasta llenar la pantalla mientras la sección siguiente entra por encima | Con la fotografía de plato principal |
 | 5 | **Palabra acentuada en itálica con degradado** | Itálica de Fraunces con degradado ámbar → frambuesa |
-| 6 | **Galería de carta con scroll horizontal**, tarjetas de altura desigual y desfasadas, con contador de índice | La carta de platos y tortas. Ver nota abajo |
+| 6 | **Galería de carta con scroll horizontal**, tarjetas de altura desigual y desfasadas, con contador de índice | ~~La carta de platos y tortas. Ver nota abajo~~ **cancelado, 2026-08-06** — decisión del cliente al ver la pista en el navegador: *"que sí se pueda hacer scroll y no quede tan ancho la página, así es peor para el usuario"*. Motivo técnico detrás: la pista llevaba `data-lenis-prevent` para que Lenis no le robara la rueda, pero una rueda de mouse vertical no mueve un contenedor horizontal — sin trackpad o shift+rueda, no había forma de recorrerla. El contador de índice se retira con ella, porque contaba posición dentro de la pista. La carta queda como grilla vertical a cualquier ancho, igual que ya era en móvil |
 | 7 | **Hover de tarjeta**: chips apilados con las etiquetas y botón que sigue al cursor | Chips de cocina + "Ver plato" |
 | 8 | **Servicios como filas apiladas**, cada una con su tono de fondo, numeradas, con miniatura | 01 Catering · 02 Tortas y Postres · 03 Eventos |
 | 9 | **Cursor propio con la marca** | El lazo infinito del logotipo |
 
 Dos observaciones registradas al aprobarse la lista:
 
-- **Galería horizontal (6).** Se construye, pero **sólo en escritorio**. En móvil pasa a grilla
+- **Galería horizontal (6).** ~~Se construye, pero sólo en escritorio. En móvil pasa a grilla
   vertical con filtros: el scroll horizontal ahí compite con el gesto natural de la página y es
   hostil para lectores de pantalla. La carta se consulta buscando un plato concreto, no
-  paseando. Ambas vistas leen la misma colección.
+  paseando. Ambas vistas leen la misma colección.~~ **Cancelado, 2026-08-06** (ver fila 6 de la
+  tabla arriba): el razonamiento sobre lectores de pantalla resultó incompleto, porque no cubría
+  el mouse común. La carta es grilla vertical a cualquier ancho.
 - **Titular partido (3).** "Fusión con Sazón" tiene 16 caracteres frente a los 28 de la
   referencia. Separarlo a los bordes extremos rompería la lectura como frase única, así que la
   separación se limita a lo que mantenga legible la línea, en lugar de anclarla al viewport.

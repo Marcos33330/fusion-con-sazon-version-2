@@ -30,15 +30,12 @@ ni assets.
 | 4 — Cierre y despliegue | ⬜ sin planificar |
 
 **Verificado contra build de producción, en las seis rutas** (`/`, `/nosotros`, `/catering`,
-`/tortas-y-postres`, `/eventos`, `/contacto`) — números corregidos tras la revisión final de la
-fase 3, ver §10: JS total 225,1 KB de 240 en cinco rutas y 234,1 KB en `/catering` (la única con
-filtros por `Flip`) · LCP entre 72 y 136 ms · CLS 0,0000 en cinco rutas, **0,3791 en `/catering`
-— por encima del límite de 0,1, ver §10 y §11** · axe sin violaciones WCAG 2 A/AA en ninguna.
-Las cifras anteriores (225,1 KB idéntico en las seis, CLS 0,0000 en todas) medían las páginas
-**vacías**: `playwright.config.ts` construía con `next build` antes de que `globalSetup` sembrara
-los fixtures, así que `/catering`, `/tortas-y-postres` y `/eventos` se prerenderizaban contra
-colecciones reales sin documentos. Corregido sembrando en el propio `webServer.command` de
-`PROD`, antes del build.
+`/tortas-y-postres`, `/eventos`, `/contacto`) — números actualizados el 2026-08-06 tras retirar la
+galería horizontal (`GaleriaPista`), ver §10: JS total 218,4 KB de 240 en cinco rutas y 227,4 KB
+en `/catering` (la única con filtros por `Flip`) · LCP entre 112 y 240 ms · **CLS 0,0000 en las
+seis rutas.** El bloqueador de CLS que había en `/catering` (0,3791, por encima del límite de 0,1)
+**está cerrado**: no se investigó a fondo la causa, pero desapareció al quitar la pista horizontal.
+Axe sigue sin violaciones WCAG 2 A/AA en ninguna ruta.
 
 **Suite:** 461 pruebas e2e en tres viewports (375, 768, 1440) + 45 unitarias.
 
@@ -299,40 +296,37 @@ nunca se montaban, caen en la rama `items.length === 0` de cada página) y el CL
 en rutas que en producción real sí van a tener imágenes. Corregido sembrando los fixtures dentro
 del propio `webServer.command` de `PROD`, antes de `next build`, en `playwright.config.ts`.
 
+Con esa corrección, la siguiente medición (contenido real en las seis rutas) encontró que
+`/catering` no pasaba el presupuesto de CLS: 0,3791 sobre un límite de 0,1. El cliente rechazó la
+galería horizontal por otro motivo — un mouse común no la podía recorrer, ver §7 bis del spec de
+diseño — y al retirarla (`GaleriaPista` eliminado, la carta vuelve a ser grilla vertical siempre,
+2026-08-06) el CLS de `/catering` bajó a 0,0000. **El bloqueador de CLS queda cerrado como efecto
+colateral de esa decisión, no de una investigación de causa raíz.** La hipótesis que se había
+registrado aquí (que `CartaFiltrable` dispara `Flip.from({ absolute: true })` también en el
+montaje inicial, y que ese `position: absolute` temporal cuenta como layout shift real) no se
+descartó ni se confirmó: sigue corriendo ese mismo efecto en el primer render y el CLS de
+`/catering` de todos modos sale en 0. Lo más probable es que el shift medido dependiera de la
+pista en `flex` con `overflow-x`, no del `Flip` en sí — pero eso no se verificó, y no hace falta
+verificarlo ahora que el número pasa.
+
 | Ruta | JS total (límite 240 KB) | LCP (límite 2500 ms) | CLS (límite 0,1) |
 |---|---|---|---|
-| `/` | 225,1 KB | 116 ms | 0,0000 |
-| `/nosotros` | 225,1 KB | 96 ms | 0,0000 |
-| `/catering` | 234,1 KB | 76 ms | **0,3791 — FALLA** |
-| `/tortas-y-postres` | 225,1 KB | 88 ms | 0,0000 |
-| `/eventos` | 225,1 KB | 136 ms | 0,0000 |
-| `/contacto` | 225,1 KB | 72 ms | 0,0000 |
+| `/` | 218,4 KB | 240 ms | 0,0000 |
+| `/nosotros` | 218,4 KB | 112 ms | 0,0000 |
+| `/catering` | 227,4 KB | 120 ms | 0,0000 |
+| `/tortas-y-postres` | 218,4 KB | 116 ms | 0,0000 |
+| `/eventos` | 218,4 KB | 156 ms | 0,0000 |
+| `/contacto` | 218,4 KB | 112 ms | 0,0000 |
 
-**El JS total ya NO sale idéntico en las seis.** `/nosotros` y `/contacto` no tienen imágenes en
-sus fixtures actuales (retrato de Herminia y Oscar y mapa aparte) y siguen en 225,1 KB.
-`/catering`, `/tortas-y-postres` y `/eventos` ahora sí montan `CartaFiltrable`/`GaleriaPista` con
-contenido real; sólo `/catering` sube (234,1 KB) porque es la única ruta con filtros por cocina
-(`CartaFiltrable`, que carga `Flip` bajo demanda) — `Flip` en sí sigue sin entrar en esta medición
-porque `cargarFlip()` se dispara al interactuar, no al cargar. Quedan **~6 KB de margen** sobre
-el límite de 240 en `/catering`, la ruta más pesada, y ~15 KB en el resto. **Revisar antes de
-sumar peso a esa ruta.**
-
-**`/catering` no pasa el presupuesto de CLS (0,3791 sobre un límite de 0,1) y esto NO estaba
-visible antes de esta corrección.** Es un hallazgo nuevo, no uno de los cuatro que motivaron esta
-revisión final, y no se intentó arreglar aquí — corregirlo implica decidir un cambio de
-comportamiento en `CartaFiltrable`, que es exactamente el tipo de decisión que esta revisión
-evita tomar por su cuenta. Hipótesis con evidencia directa: `CartaFiltrable`
-(`src/components/ui/CartaFiltrable.tsx`) corre `aplicar(filtro)` en un `useEffect` que se dispara
-también en el montaje inicial (`filtro === 'todo'`), no sólo cuando el usuario cambia de filtro.
-Ese primer disparo entra igual por la rama de `Flip`: `Flip.getState(items)` seguido de
-`Flip.from(estado, { absolute: true, ... })`, que pone los ítems en `position: absolute`
-temporalmente para poder interpolar — un cambio real de layout, no sólo un transform — aunque
-ningún filtro haya cambiado nada. `/tortas-y-postres` y `/eventos` usan el mismo `GaleriaPista`
-con contenido real y dan CLS 0,0000: la única diferencia estructural con `/catering` es que ellas
-no pasan por `CartaFiltrable`. Antes de esta corrección nunca se vio porque `/catering` sólo se
-medía vacía (cero `[data-item]`, nada que mover). **Antes de mezclar a `main`, decidir: saltar el
-paso por `Flip` en el primer render de `CartaFiltrable` (sólo animar cambios reales de filtro), o
-aceptar el CLS y documentar por qué.**
+**Todas las rutas pasan las tres métricas.** Retirar `GaleriaPista` bajó el JS **6,7 KB en las
+seis rutas por igual** (225,1 → 218,4 KB en cinco; 234,1 → 227,4 KB en `/catering`) — no sólo en
+`/catering` y `/tortas-y-postres`, que eran las únicas que la montaban. El componente debía estar
+cayendo en un chunk compartido entre rutas (el bundler de Next agrupa código cliente usado en más
+de una ruta), así que su peso se pagaba en todas aunque sólo dos lo usaran. No se investigó cuál
+chunk exactamente. Queda **~13 KB de margen** sobre el límite de 240 en `/catering`, la ruta más
+pesada, y ~22 KB en el resto. `Flip` en sí sigue sin entrar en esta medición porque
+`cargarFlip()` se dispara al interactuar, no al cargar. **Revisar antes de sumar peso a
+`/catering`.**
 
 **Los límites se movieron dos veces, con motivo:**
 
@@ -402,8 +396,9 @@ cursor propio, que es el de menor valor por kilobyte. No hizo falta recortar nad
   la barrera de esta fase lo dejó a la vista, porque la prueba que recorre los cinco destinos
   falla en móvil y en tablet. Es la carencia más seria que queda abierta: el negocio se consulta
   desde el teléfono.
-- **Revisar el presupuesto antes de sumar nada.** La fase 3 cerró en 225,1 KB de 240: quedan
-  menos de 15 KB. El orden de recorte, si aprieta, está en el §10.
+- **Revisar el presupuesto antes de sumar nada.** Tras retirar la galería horizontal (2026-08-06)
+  la fase 3 cierra en 218,4 KB de 240 en cinco rutas y 227,4 KB en `/catering`: quedan ~13 KB de
+  margen en la ruta más pesada. El orden de recorte, si aprieta, está en el §10.
 - **Decidir qué hacer con el `iframe` del mapa de `/contacto`.** Es el único elemento de
   terceros del sitio. Hoy va con `loading="lazy"`, `title` y un enlace de texto debajo por si
   está bloqueado, pero sigue siendo una petición a Google en una página que por lo demás no
