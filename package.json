@@ -19,6 +19,7 @@
     "test": "npm run test:unit && npm run test:e2e",
     "migrate:wp": "node --env-file=.env --import tsx src/scripts/migrate-wordpress.ts",
     "verificar:almacenamiento": "node --env-file=.env --import tsx src/scripts/verificar-uploadthing.ts",
+    "crear:admin": "node --env-file=.env --import tsx src/scripts/crear-admin.ts",
     "fixtures:sembrar": "node --env-file=.env --import tsx src/scripts/fixtures-e2e.ts sembrar",
     "fixtures:limpiar": "node --env-file=.env --import tsx src/scripts/fixtures-e2e.ts limpiar"
   },
