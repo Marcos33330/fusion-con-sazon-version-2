@@ -11,7 +11,13 @@ import { useReducedMotion } from '@/lib/motion/useReducedMotion'
  * inicial: el texto pinta antes y el motor de animacion llega despues. Son
  * unos 48 KB comprimidos que dejan de competir con el primer render.
  *
- * Bajo prefers-reduced-motion no se descargan nunca.
+ * Bajo prefers-reduced-motion SI se descargan hoy, pese a lo que este
+ * comentario decia antes: useReducedMotion() devuelve `false` en el primer
+ * render (matchMedia no se puede leer antes de montar) y recien su propio
+ * efecto lo corrige despues. Para entonces el import() dinamico de mas
+ * abajo ya salio y no hay forma de cancelar el byte que ya viajo. Detalle
+ * completo en docs/TRASPASO.md §8; el arreglo es tarea de fase 4 (§11) y
+ * toca useReducedMotion.ts, que comparten siete componentes de movimiento.
  *
  * Marca <html> con data-lenis="on" | "off" para que el CSS y las pruebas
  * sepan el estado sin inspeccionar la instancia.

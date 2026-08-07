@@ -31,8 +31,12 @@ export function revalidarGlobal(slug: string): GlobalAfterChangeHook {
  * El sitio publico sigue siendo estatico entre ediciones: se regenera solo
  * lo que cambio, cuando cambio.
  *
- * Las rutas de la fase 2 leeran con next: { tags: [slug] } para engancharse
- * a esta invalidacion.
+ * Hoy ninguna ruta del sitio lee con `next: { tags: [slug] } }`: las seis
+ * rutas publicas se generan estaticas sin revalidacion, asi que esta
+ * invalidacion no tiene todavia ningun `fetch` etiquetado al que enganchar
+ * — revalidateTag corre, pero no hay cache de datos suscrita a la etiqueta.
+ * Ver docs/TRASPASO.md §11: mientras eso no se conecte, publicar contenido
+ * desde el panel no cambia el sitio publicado hasta el proximo build.
  *
  * Si revalidar falla, el guardado igual se completa: una cache
  * desactualizada es un problema mucho menor que un editor que pierde su

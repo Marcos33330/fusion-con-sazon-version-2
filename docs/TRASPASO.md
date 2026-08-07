@@ -371,6 +371,16 @@ cursor propio, que es el de menor valor por kilobyte. No hizo falta recortar nad
 
 ### Fase 4 — cierre y despliegue
 
+- **El punto más consecuente de esta lista: cuando el cliente publique su primer plato, el
+  sitio en vivo NO va a cambiar.** Las seis rutas públicas se generan estáticas en el build y
+  no leen con `next: { tags: [...] } }`, así que `revalidarColeccion`/`revalidarGlobal`
+  (`src/lib/revalidate.ts`) invalidan una etiqueta que ningún `fetch` está escuchando todavía.
+  Las rutas `[slug]` de `/catering` y `/tortas-y-postres` quedan cacheadas indefinidamente una
+  vez generadas. Esto no es un defecto de esta rama — el plan de fase 3 dejó el ajuste de ISR
+  fuera de alcance a propósito — pero **Herminia y Oscar van a cargar contenido desde el panel
+  esperando verlo publicado, y no va a pasar nada visible hasta el próximo `next build`**. Hay
+  que conectar la revalidación (tags en los `fetch` de las rutas, o pasar esas rutas a
+  `dynamic`/ISR con un intervalo) antes de entregar el sitio, o al menos avisarles del hueco.
 - Despliegue en Vercel **primero en un subdominio de pruebas**, y recién después apuntar
   `fusionconsazon.uy`. El WordPress sigue intacto hasta entonces.
 - **Conservar las URLs existentes** (`/nosotros/`, `/catering/`, `/tortas-y-postres/`,
