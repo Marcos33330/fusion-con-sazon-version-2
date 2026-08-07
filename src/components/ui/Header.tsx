@@ -50,16 +50,6 @@ export function Header() {
           </Link>
         ))}
       </nav>
-
-      <a
-        href="https://wa.me/59891842491"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="pildora menu"
-        aria-label="Escribinos por WhatsApp"
-      >
-        <span aria-hidden="true">•••</span>
-      </a>
     </header>
   )
 }
