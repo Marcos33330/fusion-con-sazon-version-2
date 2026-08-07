@@ -26,7 +26,18 @@ export default defineConfig({
   timeout: 60_000,
   use: { baseURL: BASE },
   webServer: {
-    command: PROD ? `npm run build && npm start -- -p ${PORT}` : 'npm run dev',
+    // Playwright arranca webServer.command ANTES de globalSetup, asi que en
+    // PROD hay que sembrar los fixtures aca mismo: si no, "next build"
+    // prerenderiza /catering, /tortas-y-postres y /eventos contra las
+    // colecciones reales, que estan vacias, y el presupuesto termina
+    // midiendo paginas sin imagenes. sembrar() es idempotente (limpia antes
+    // de crear), asi que sembrar aca y de nuevo en globalSetup no duplica
+    // nada. En dev no hace falta: globalSetup ya siembra antes de que corra
+    // la primera prueba, y next dev compila bajo demanda por ruta, no de
+    // una sola vez como "next build".
+    command: PROD
+      ? `npm run fixtures:sembrar && npm run build && npm start -- -p ${PORT}`
+      : 'npm run dev',
     url: BASE,
     reuseExistingServer: !PROD,
     timeout: 300_000,
