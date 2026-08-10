@@ -74,6 +74,7 @@ npx tsc --noEmit                 # chequeo de tipos
 npm run generate:importmap       # tras agregar plugins de Payload
 npm run migrate:wp               # migracion desde WordPress (ya ejecutada)
 npm run verificar:almacenamiento # sube una imagen real a UploadThing y la borra
+npm run crear:admin              # crea la cuenta de administrador, una sola vez
 npm run fixtures:sembrar         # crea documentos e2e- de prueba en la base real
 npm run fixtures:limpiar         # los borra
 ```
@@ -354,6 +355,32 @@ cursor propio, que es el de menor valor por kilobyte. No hizo falta recortar nad
 1. **Crear la cuenta de administrador.** Hoy no existe ningún usuario, así que la pantalla de
    alta está abierta: **al desplegar, quien llegue primero a `/admin` se queda con la cuenta.**
    Hay que crearla en el momento del despliegue.
+
+   Hay un script para no depender de ganar esa carrera a mano. Se agregan dos variables a
+   `.env` — que está en `.gitignore`, así que **nunca suben al repositorio** — y se corre una
+   vez:
+
+   ```
+   ADMIN_EMAIL=alguien@ejemplo.com
+   ADMIN_PASSWORD=una-contrasena-larga-y-propia
+   ADMIN_NOMBRE=Herminia            # opcional
+   ```
+
+   ```bash
+   npm run crear:admin
+   ```
+
+   En cuanto existe ese usuario, `/admin` deja de mostrar la pantalla de alta y pasa a pedir
+   login. En Vercel las mismas variables van en el panel de entorno del proyecto.
+
+   El script se niega a correr si falta alguna variable, si el correo no lo parece, si la
+   contraseña tiene menos de 12 caracteres, o **si ya existe un administrador** — en ese caso
+   no crea un segundo ni pisa el que hay: las dos cosas se resuelven desde el panel.
+
+   **Las credenciales no van en el código.** El repositorio está en GitHub y una contraseña
+   escrita en un archivo versionado queda en el historial para siempre, aunque después se
+   borre del archivo. No hay recuperación por correo configurada: si se pierde el acceso, hay
+   que borrar el usuario en la base a mano.
 2. **Elegir las cinco fotos** en *Portadas de la página de inicio*: Catering, Tortas, Eventos,
    el retrato de Herminia y Oscar, y el paisaje de fondo. Mientras tanto se usan reservas.
 3. **Cargar las reseñas de Google**, literales.
