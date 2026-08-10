@@ -27,7 +27,24 @@ ni assets.
 | 1 — Contenido y panel | ✅ completa |
 | 2 — Home | ✅ completa |
 | 3 — Rutas internas | ✅ completa |
-| 4 — Cierre y despliegue | ⬜ sin planificar |
+| 4 — Cierre y despliegue | 🔄 **empezada** — ver §14 |
+
+---
+
+## 0. Dónde retomar — leer esto primero
+
+Estado al **2026-08-06**. La fase 3 está mergeada en `main` y subida. La fase 4 arrancó por
+su bloqueante principal y quedó a medias, en la rama **`fase-4-revalidacion`**.
+
+**Lo primero que hay que hacer:** terminar de etiquetar las rutas para que el panel regenere
+el sitio. El detalle exacto está en el **§14**, al final de este documento.
+
+Ramas vivas:
+
+| Rama | Estado |
+|---|---|
+| `main` | Fase 3 completa, en `0bbdc85`, subida a GitHub |
+| `fase-4-revalidacion` | Un commit, `aa3daa3`. **Sin mergear.** |
 
 **Verificado contra build de producción, en las seis rutas** (`/`, `/nosotros`, `/catering`,
 `/tortas-y-postres`, `/eventos`, `/contacto`) — números actualizados el 2026-08-06 tras retirar la
@@ -352,9 +369,13 @@ cursor propio, que es el de menor valor por kilobyte. No hizo falta recortar nad
 
 ### Acciones del cliente
 
-1. **Crear la cuenta de administrador.** Hoy no existe ningún usuario, así que la pantalla de
-   alta está abierta: **al desplegar, quien llegue primero a `/admin` se queda con la cuenta.**
-   Hay que crearla en el momento del despliegue.
+1. ~~**Crear la cuenta de administrador.**~~ ✅ **Hecha el 2026-08-06.** El cliente la creó
+   desde `/admin`; se verificó que la pantalla de alta se cerró y que el panel pide login.
+   El riesgo de que un tercero se quedara con la cuenta al desplegar está cerrado.
+
+   **No hay recuperación por correo configurada.** Si se pierde el acceso hay que borrar el
+   usuario en la base a mano. Para crear cuentas adicionales, se hace desde el panel, en
+   *Administradores*.
 
    Hay un script para no depender de ganar esa carrera a mano. Se agregan dos variables a
    `.env` — que está en `.gitignore`, así que **nunca suben al repositorio** — y se corre una
@@ -459,3 +480,104 @@ referencia, con la traducción de cada uno.
    se hizo con las fases anteriores.
 4. Rama nueva por fase (`fase-3-rutas`), commit por tarea, merge a `main` al cerrar.
 5. Cada tarea: prueba que falla primero, implementación, verificación con `&&`, commit.
+
+---
+
+## 14. Fase 4 — dónde quedó, y qué sigue
+
+Empezada el 2026-08-06. Rama **`fase-4-revalidacion`**, un commit `aa3daa3`, sin mergear.
+
+### Lo que ya está hecho
+
+**El bloqueante principal, resuelto en una ruta y probado.**
+
+Las rutas públicas consultan Payload por su **API local** (`payload.find()`), no por `fetch`.
+Next cachea `fetch` y sabe etiquetarlo; una llamada a la API local le es invisible. Resultado:
+las seis rutas se construían estáticas **sin ninguna etiqueta**, y los `revalidateTag(slug, 'max')`
+que los hooks de las colecciones disparan al guardar no encontraban nada que invalidar.
+Herminia y Oscar podían cargar un plato, guardar, recargar el sitio y no ver el cambio **nunca**.
+
+El puente es `src/lib/cache.ts`, que envuelve la consulta en `unstable_cache` con la etiqueta
+de la colección. Aplicado a `/catering` y verificado en los artefactos del build:
+
+```
+.next-prod/server/app/catering.meta
+  x-next-cache-tags: ..., _N_T_/catering, platos
+```
+
+**No se usa `cacheTag`**, el reemplazo moderno, porque exige la directiva `use cache` y con ella
+el flag experimental `cacheComponents`, que cambia el modelo de renderizado de la aplicación
+entera. El proyecto está por desplegarse para un cliente real. La migración, el día que
+convenga, queda acotada a `src/lib/cache.ts`.
+
+### Lo que falta — en orden
+
+**1. Terminar de etiquetar las rutas.** Es lo primero, y es mecánico salvo los dos últimos casos.
+
+| Ruta | Etiqueta | Nota |
+|---|---|---|
+| `/tortas-y-postres` | `tortas` | Copiar lo de `/catering` |
+| `/eventos` | `eventos` | Copiar lo de `/catering` |
+| `/nosotros` | `paginas` | Ya usa `cache()` de React; hay que **combinar** ambos |
+| `/contacto` | `paginas` | Igual que `/nosotros` |
+| `/` | `portadas`, `resenas` | Varias consultas, una etiqueta por cada una |
+| `/catering/[slug]` | `platos` | Ya usa `cache()`; combinar |
+| `/tortas-y-postres/[slug]` | `tortas` | Ya usa `cache()`; combinar |
+
+`cache()` de React memoiza **por petición**; `unstable_cache` cachea **entre** peticiones. Son
+capas distintas y se complementan: la primera evita consultar dos veces en un mismo render, la
+segunda evita reconstruir la página hasta que alguien edite.
+
+**Verificación de cada ruta**, y no hay atajo:
+
+```bash
+PROD=1 npm run build
+```
+
+y confirmar que su `.meta` en `.next-prod/server/app/` lista la etiqueta. Una ruta sin
+etiqueta se ve exactamente igual que una con ella hasta que el cliente guarda algo y no pasa
+nada — el síntoma es silencioso, por eso se verifica en el artefacto y no a ojo.
+
+**2. Navegación en móvil.** Por debajo de 1100 px el `nav` del header está en `display: none`
+y **no hay reemplazo**. Desde un teléfono no se llega a ninguna ruta desde el header. Ya se
+quitó el botón de tres puntos, que prometía un menú y era un enlace a WhatsApp. Hay que decidir
+qué va: desplegable, hamburguesa, o enlaces en el pie. Cambia el header de la fase 2 y el
+presupuesto, que está en 227,4 KB de 240.
+
+**3. Despliegue en un subdominio de pruebas de Vercel**, conservando las URLs del WordPress
+(`/nosotros/`, `/catering/`, `/tortas-y-postres/`, `/eventos/`) para no perder posicionamiento.
+El WordPress sigue intacto hasta que se valide.
+
+**4. Deuda técnica**, toda documentada en el §8 y en el §11:
+
+- `prefers-reduced-motion` no evita que bajen GSAP, Lenis y SplitText (~48 KB).
+- La causa del CLS de 0,3791 que había en `/catering` **nunca se identificó**. Desapareció al
+  quitar la galería horizontal, pero hubo tres atribuciones distintas en el camino. Si vuelve
+  una pista horizontal, puede volver el problema.
+- Cinco vulnerabilidades moderadas en herramientas de compilación.
+- Tres pruebas que fallan sólo bajo carga y pasan aisladas.
+
+### Cómo trabajar esta fase
+
+Igual que las anteriores, y por los mismos motivos:
+
+1. Leer el spec, sobre todo §7 bis y §8, y el §8 de este documento antes de depurar nada.
+2. Usar `superpowers:writing-plans` con el spec como entrada.
+3. Rama nueva, commit por tarea, merge a `main` al cerrar.
+4. Cada tarea: prueba que falla primero, implementación, verificación con `&&`, commit.
+
+### Lo que esta fase enseñó sobre verificar
+
+Tres veces en la fase 3 un verde resultó ser una medición sobre nada: un tercio de la suite
+llamado "suite completa", tres pruebas de la cortina que nunca vieron una cortina, y el
+presupuesto entero medido contra páginas prerenderizadas **vacías**, porque Playwright
+construía antes de sembrar los fixtures.
+
+Las dos únicas defensas que funcionaron:
+
+- **Romper el código a propósito** y confirmar que la prueba falla. Es la única evidencia real
+  de que una prueba no es vacua.
+- **Mirar la salida, no el código de retorno.** Verificar con `&&`, nunca con `;`.
+
+Y un corolario: cuando un número salga sospechosamente bien, **mirar qué había en la página**.
+Un CLS de 0,0000 con cero tarjetas renderizadas no dice nada.
