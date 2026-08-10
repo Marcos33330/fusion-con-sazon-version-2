@@ -1,6 +1,6 @@
 # Traspaso — Fusión con Sazón v2
 
-Estado al 2026-08-05. Todo lo necesario para retomar el proyecto en una sesión nueva.
+Estado al 2026-08-06. Todo lo necesario para retomar el proyecto en una sesión nueva.
 
 ---
 
@@ -29,17 +29,10 @@ ni assets.
 | 3 — Rutas internas | ✅ completa |
 | 4 — Cierre y despliegue | 🔄 **empezada** — ver §14 |
 
----
-
-## 0. Dónde retomar — leer esto primero
-
-Estado al **2026-08-06**. La fase 3 está mergeada en `main` y subida. La fase 4 arrancó por
-su bloqueante principal y quedó a medias, en la rama **`fase-4-revalidacion`**.
-
-**Lo primero que hay que hacer:** terminar de etiquetar las rutas para que el panel regenere
-el sitio. El detalle exacto está en el **§14**, al final de este documento.
-
-Ramas vivas:
+**Dónde retomar.** La fase 3 está mergeada en `main` y subida. La fase 4 arrancó por su
+bloqueante principal y quedó a medias, en la rama **`fase-4-revalidacion`**. Lo primero es
+terminar de etiquetar las rutas para que el panel regenere el sitio: el detalle exacto está
+en el **§14**, al final de este documento.
 
 | Rama | Estado |
 |---|---|
