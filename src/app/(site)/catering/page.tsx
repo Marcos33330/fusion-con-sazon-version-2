@@ -6,6 +6,7 @@ import { CartaFiltrable } from '@/components/ui/CartaFiltrable'
 import { EncabezadoRuta } from '@/components/ui/EncabezadoRuta'
 import { SinContenido } from '@/components/ui/SinContenido'
 import { TarjetaCarta } from '@/components/ui/TarjetaCarta'
+import { consultaCacheada } from '@/lib/cache'
 import { desdePlato } from '@/lib/carta'
 
 export const metadata: Metadata = {
@@ -14,16 +15,28 @@ export const metadata: Metadata = {
     'Cocina venezolana, uruguaya e internacional para eventos en Montevideo y alrededores.',
 }
 
-export default async function CateringPage() {
-  const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'platos',
-    limit: 200,
-    depth: 1,
-    sort: 'nombre',
-  })
+/**
+ * Etiquetada con "platos": el hook afterChange de esa coleccion dispara
+ * revalidateTag('platos') al guardar, y eso regenera esta ruta. Sin la
+ * etiqueta la pagina se construia una vez y no volvia a cambiar nunca.
+ */
+const traerPlatos = consultaCacheada(
+  async () => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'platos',
+      limit: 200,
+      depth: 1,
+      sort: 'nombre',
+    })
+    return docs
+  },
+  ['platos-listado'],
+  ['platos'],
+)
 
-  const items = docs.map(desdePlato)
+export default async function CateringPage() {
+  const items = (await traerPlatos()).map(desdePlato)
 
   return (
     <main id="contenido" tabIndex={-1}>
